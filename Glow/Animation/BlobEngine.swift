@@ -28,12 +28,28 @@ class BlobEngine {
     private var count: Int = 0
     private var zDepths: [Double] = []
     
+    // 3D particle positions (normalized -1...1)
+    private var positions3D: [(x: Double, y: Double, z: Double)] = []
+    
     func setup(size: CGSize, colors: [Color], count: Int) {
         screenSize = size; self.colors = colors; self.count = max(count, 800)
-        // Pre-compute z-depths for 3D effect (0=far, 1=near)
-        zDepths = (0..<self.count).map { i in
-            let s = Double(i) * 0.73 + 0.11
-            return 0.3 + sin(s) * 0.3 + cos(s * 1.7) * 0.2
+        // Generate 3D heart volume positions
+        var rng = count + 77
+        func nextR() -> Double {
+            rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff
+            return Double(rng) / Double(0x7fffffff)
+        }
+        positions3D = []
+        // Pre-compute z-depths for 3D effect
+        zDepths = []
+        for _ in 0..<self.count {
+            // Random z in -1...1
+            let z = nextR() * 2 - 1
+            // z determines how much to shrink the 2D cross-section
+            // Heart cross-section at depth z: scale by sqrt(1 - z*z) (sphere-like)
+            let zScale = sqrt(max(0, 1 - z * z * 0.85))  // 0.85 = flatter, more pillow-like
+            positions3D.append((x: 0, y: 0, z: z * zScale))
+            zDepths.append(z * 0.5 + 0.5)  // normalized 0-1
         }
     }
     
@@ -128,32 +144,50 @@ class BlobEngine {
                 r = baseR * (1 + CGFloat(e)*0.15)
                 
             case .holdingShape:
-                // 3D rotation: simulate Y-axis rotation of the heart
-                let rotAngle = t * 0.4
+                // True 3D rotation around Y axis
+                let rotY = t * 0.4
                 let dx = tp.x - cx, dy = tp.y - cy
-                // Y-axis rotation: x compresses by cos(rot), z determines parallax offset
-                let cosRot = cos(rotAngle)
-                let sinRot = sin(rotAngle)
-                let x3d = dx * CGFloat(cosRot) + CGFloat(sinRot * z * 20)
-                let y3d = dy + CGFloat(sin(rotAngle * 0.5) * z * 8)
-                // Depth-based brightness: particles "behind" are dimmer
-                let depthBright = 0.5 + (cosRot * CGFloat(z) + 1) * 0.25
-                pos = CGPoint(x: cx + x3d + wX, y: cy + y3d + wY)
-                brightness = Double(depthBright) + sin(t*3.5+seed)*0.1
-                r = baseR * (0.9 + CGFloat(z) * 0.3)
+                // 3D position: (dx, dy, z * thickness)
+                let thickness: CGFloat = 35  // heart depth in points
+                let px3 = Double(dx)
+                let py3 = Double(dy)
+                let pz3 = (z - 0.5) * 2 * Double(thickness)  // -thickness...+thickness
+                // Y-axis rotation matrix
+                let cosY = cos(rotY), sinY = sin(rotY)
+                let rx = px3 * cosY + pz3 * sinY
+                let ry = py3
+                let rz = -px3 * sinY + pz3 * cosY
+                // Perspective projection (stronger = more 3D feel)
+                let fov = 600.0
+                let perspScale = fov / (fov + rz)
+                let screenX = cx + CGFloat(rx * perspScale)
+                let screenY = cy + CGFloat(ry * perspScale)
+                pos = CGPoint(x: screenX + wX, y: screenY + wY)
+                // Depth shading: front bright, back dim
+                let depthNorm = (rz + Double(thickness)) / (2 * Double(thickness))  // 0=back, 1=front
+                brightness = max(0.05, depthNorm * 0.8 + 0.15) + sin(t*3.5+seed)*0.05
+                r = baseR * CGFloat(0.7 + depthNorm * 0.6) * CGFloat(perspScale)
                 
             case .pulse:
                 let pushAmt = sin(prog * .pi * 0.5) * 0.12
-                let rotAngle = t * 0.4
+                let rotY = t * 0.4
                 let dx = tp.x-cx, dy = tp.y-cy
-                let cosRot = cos(rotAngle)
-                let sinRot = sin(rotAngle)
-                let x3d = dx * CGFloat(cosRot) + CGFloat(sinRot * z * 20)
-                let y3d = dy + CGFloat(sin(rotAngle * 0.5) * z * 8)
-                let pushX = x3d * CGFloat(pushAmt)
-                let pushY = y3d * CGFloat(pushAmt)
-                pos = CGPoint(x: cx + x3d + pushX + wX, y: cy + y3d + pushY + wY)
-                brightness = 0.7 + z*0.2
+                let thickness: CGFloat = 35
+                let px3 = Double(dx), py3 = Double(dy)
+                let pz3 = (z - 0.5) * 2 * Double(thickness)
+                let cosY = cos(rotY), sinY = sin(rotY)
+                let rx = px3 * cosY + pz3 * sinY
+                let ry = py3
+                let rz = -px3 * sinY + pz3 * cosY
+                let fov = 600.0
+                let perspScale = fov / (fov + rz)
+                // Push outward from center
+                let sx = cx + CGFloat(rx * perspScale)
+                let sy = cy + CGFloat(ry * perspScale)
+                let pdx = sx - cx, pdy = sy - cy
+                pos = CGPoint(x: sx + pdx * CGFloat(pushAmt) + wX, y: sy + pdy * CGFloat(pushAmt) + wY)
+                let depthNorm = (rz + Double(thickness)) / (2 * Double(thickness))
+                brightness = max(0.1, depthNorm * 0.7 + 0.2)
                 
             case .nameReveal:
                 if prog < 0.6 {
