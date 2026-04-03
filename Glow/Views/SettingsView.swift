@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var settings: GlowSettings
+    @Environment(\.dismiss) private var dismiss
     var onDismiss: () -> Void
     var onReset: () -> Void
 
@@ -95,6 +96,7 @@ struct SettingsView: View {
                     }
 
                     Button(role: .destructive) {
+                        dismiss()
                         onReset()
                     } label: {
                         HStack {
@@ -112,6 +114,7 @@ struct SettingsView: View {
                         if !tempName.trimmingCharacters(in: .whitespaces).isEmpty {
                             settings.name = tempName
                         }
+                        dismiss()
                         onDismiss()
                     }
                     .fontWeight(.semibold)

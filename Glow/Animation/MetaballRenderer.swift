@@ -1,53 +1,70 @@
 import SwiftUI
 
-/// Renders the metaball effect using blurred circles + contrast threshold.
-/// This is GPU-accelerated and avoids per-pixel CPU work.
+/// Single-pass renderer for metaballs, ripples, particles, and glass highlights.
+/// Everything drawn in ONE Canvas to avoid multiple render passes.
 struct MetaballRenderer: View {
     let blobs: [Blob]
-    let ripples: [BlobEngine.Ripple]
-    let particles: [BlobEngine.Particle]
+    let ripples: [Ripple]
+    let particles: [Particle]
     let theme: ColorTheme
     let particlesEnabled: Bool
 
     var body: some View {
-        ZStack {
-            // Layer 1: Metaball blobs (blur + threshold trick)
-            metaballLayer
-
-            // Layer 2: Ripple effects
-            rippleLayer
-
-            // Layer 3: Particles
-            if particlesEnabled {
-                particleLayer
-            }
-        }
-    }
-
-    private var metaballLayer: some View {
         Canvas { context, size in
+            // 1. Draw metaball blobs with radial gradients (soft edges without blur)
             for blob in blobs {
+                let center = blob.position
+                let r = blob.radius * 1.5
                 let rect = CGRect(
-                    x: blob.position.x - blob.radius * 1.5,
-                    y: blob.position.y - blob.radius * 1.5,
-                    width: blob.radius * 3,
-                    height: blob.radius * 3
+                    x: center.x - r,
+                    y: center.y - r,
+                    width: r * 2,
+                    height: r * 2
                 )
+                let gradient = Gradient(stops: [
+                    .init(color: blob.color.opacity(0.9), location: 0),
+                    .init(color: blob.color.opacity(0.7), location: 0.4),
+                    .init(color: blob.color.opacity(0.15), location: 0.75),
+                    .init(color: blob.color.opacity(0), location: 1.0),
+                ])
                 context.fill(
                     Circle().path(in: rect),
-                    with: .color(blob.color.opacity(0.85))
+                    with: .radialGradient(
+                        gradient,
+                        center: center,
+                        startRadius: 0,
+                        endRadius: r
+                    )
                 )
             }
-        }
-        .blur(radius: 30)
-        .contrast(3.5)
-        .brightness(0.05)
-        .blur(radius: 2) // smooth edges after threshold
-        .compositingGroup()
-    }
 
-    private var rippleLayer: some View {
-        Canvas { context, size in
+            // 2. Glass highlights (drawn on top of blobs)
+            for blob in blobs {
+                let highlightRect = CGRect(
+                    x: blob.position.x - blob.radius * 0.4,
+                    y: blob.position.y - blob.radius * 0.6,
+                    width: blob.radius * 0.8,
+                    height: blob.radius * 0.5
+                )
+                context.fill(
+                    Ellipse().path(in: highlightRect),
+                    with: .color(.white.opacity(0.12))
+                )
+                // Edge glow
+                let edgeRect = CGRect(
+                    x: blob.position.x - blob.radius,
+                    y: blob.position.y - blob.radius,
+                    width: blob.radius * 2,
+                    height: blob.radius * 2
+                )
+                context.stroke(
+                    Circle().path(in: edgeRect),
+                    with: .color(.white.opacity(0.06)),
+                    lineWidth: 1.5
+                )
+            }
+
+            // 3. Ripples
             for ripple in ripples {
                 let rect = CGRect(
                     x: ripple.center.x - ripple.radius,
@@ -61,65 +78,30 @@ struct MetaballRenderer: View {
                     lineWidth: 2
                 )
             }
-        }
-        .allowsHitTesting(false)
-    }
 
-    private var particleLayer: some View {
-        Canvas { context, size in
-            for particle in particles {
-                var ctx = context
-                ctx.opacity = particle.life
-                let rect = CGRect(
-                    x: particle.position.x - particle.size / 2,
-                    y: particle.position.y - particle.size / 2,
-                    width: particle.size,
-                    height: particle.size
-                )
-                ctx.rotate(by: .radians(particle.rotation))
-                ctx.fill(
-                    Circle().path(in: rect),
-                    with: .color(particle.color)
-                )
+            // 4. Particles
+            if particlesEnabled {
+                for particle in particles {
+                    var ctx = context
+                    ctx.opacity = particle.life
+                    let rect = CGRect(
+                        x: particle.position.x - particle.size / 2,
+                        y: particle.position.y - particle.size / 2,
+                        width: particle.size,
+                        height: particle.size
+                    )
+                    ctx.rotate(by: .radians(particle.rotation))
+                    ctx.fill(
+                        Circle().path(in: rect),
+                        with: .color(particle.color)
+                    )
+                }
             }
         }
-        .allowsHitTesting(false)
-    }
-}
-
-/// Frosted glass overlay on top of the metaballs
-struct GlassOverlay: View {
-    let blobs: [Blob]
-
-    var body: some View {
-        Canvas { context, size in
-            for blob in blobs {
-                let rect = CGRect(
-                    x: blob.position.x - blob.radius,
-                    y: blob.position.y - blob.radius,
-                    width: blob.radius * 2,
-                    height: blob.radius * 2
-                )
-                // Glass highlight — small bright spot offset toward top-left
-                let highlightRect = CGRect(
-                    x: blob.position.x - blob.radius * 0.4,
-                    y: blob.position.y - blob.radius * 0.6,
-                    width: blob.radius * 0.8,
-                    height: blob.radius * 0.5
-                )
-                context.fill(
-                    Ellipse().path(in: highlightRect),
-                    with: .color(.white.opacity(0.15))
-                )
-                // Edge glow
-                context.stroke(
-                    Circle().path(in: rect),
-                    with: .color(.white.opacity(0.08)),
-                    lineWidth: 1.5
-                )
-            }
-        }
-        .blur(radius: 8)
+        .blur(radius: 15)
+        .contrast(2.5)
+        .brightness(0.05)
+        .drawingGroup()
         .allowsHitTesting(false)
     }
 }

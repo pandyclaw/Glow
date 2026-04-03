@@ -6,8 +6,8 @@ struct AnimationView: View {
     @Binding var showSettings: Bool
 
     @State private var initialized = false
-    @State private var shimmerPhase: CGFloat = 0
-    @GestureState private var pinchScale: CGFloat = 1.0
+    @State private var shimmerPhase: CGFloat = -0.5
+    @State private var shimmerRunning = false
 
     var body: some View {
         GeometryReader { geo in
@@ -16,26 +16,21 @@ struct AnimationView: View {
                 settings.theme.gradient
                     .ignoresSafeArea()
 
-                // Metaball renderer
+                // Metaball renderer — engine.update() called OUTSIDE the body via TimelineView's closure
                 TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
-                    let dt = 1.0 / 60.0 // fixed timestep for consistency
-                    let _ = updateEngine(dt: dt)
+                    let _ = tickEngine()
 
-                    ZStack {
-                        MetaballRenderer(
-                            blobs: engine.blobs,
-                            ripples: engine.ripples,
-                            particles: engine.particles,
-                            theme: settings.theme,
-                            particlesEnabled: settings.particlesEnabled
-                        )
+                    MetaballRenderer(
+                        blobs: engine.state.blobs,
+                        ripples: engine.state.ripples,
+                        particles: engine.state.particles,
+                        theme: settings.theme,
+                        particlesEnabled: settings.particlesEnabled
+                    )
 
-                        GlassOverlay(blobs: engine.blobs)
-
-                        // Name reveal overlay
-                        if engine.showName {
-                            nameRevealView
-                        }
+                    // Name reveal overlay
+                    if engine.state.showName {
+                        nameRevealView
                     }
                 }
 
@@ -54,7 +49,6 @@ struct AnimationView: View {
 
                         Spacer()
 
-                        // Phase indicator
                         phaseIndicator
                     }
                     .padding(.horizontal, 20)
@@ -62,7 +56,6 @@ struct AnimationView: View {
 
                     Spacer()
 
-                    // Hint text
                     Text("Tap anywhere \u{00B7} Double-tap for name")
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.3))
@@ -82,25 +75,22 @@ struct AnimationView: View {
                     )
                     initialized = true
                 }
+                // Start continuous shimmer (always running, only visible when name shows)
+                if !shimmerRunning {
+                    shimmerRunning = true
+                    withAnimation(.linear(duration: 2).repeatForever(autoreverses: false)) {
+                        shimmerPhase = 1.5
+                    }
+                }
             }
             .contentShape(Rectangle())
-            .onTapGesture { location in
+            // Double-tap MUST come before single-tap in modifier chain
+            .onTapGesture(count: 2) {
+                engine.triggerNameReveal()
+            }
+            .onTapGesture(count: 1) { location in
                 engine.handleTap(at: location, theme: settings.theme)
             }
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        engine.handleDrag(at: value.location)
-                    }
-                    .onEnded { _ in
-                        engine.handleDrag(at: nil)
-                    }
-            )
-            .simultaneousGesture(
-                TapGesture(count: 2).onEnded {
-                    engine.triggerNameReveal()
-                }
-            )
             .simultaneousGesture(
                 MagnifyGesture()
                     .onChanged { value in
@@ -111,9 +101,9 @@ struct AnimationView: View {
         .ignoresSafeArea()
     }
 
-    private func updateEngine(dt: Double) {
+    private func tickEngine() {
         engine.updateSettings(speed: settings.speed.multiplier, particles: settings.particlesEnabled)
-        engine.update(dt: dt, shape: settings.shape)
+        engine.update(dt: 1.0 / 60.0, shape: settings.shape)
     }
 
     private var nameRevealView: some View {
@@ -123,7 +113,7 @@ struct AnimationView: View {
                 .font(.system(size: 48, weight: .bold, design: .rounded))
                 .foregroundColor(settings.theme.primaryColor)
                 .blur(radius: 20)
-                .opacity(engine.nameOpacity * 0.8)
+                .opacity(engine.state.nameOpacity * 0.8)
 
             // Main name text with shimmer
             Text(settings.name)
@@ -140,16 +130,8 @@ struct AnimationView: View {
                     )
                 )
                 .shadow(color: settings.theme.primaryColor.opacity(0.5), radius: 10)
-                .opacity(engine.nameOpacity)
-                .scaleEffect(engine.nameScale)
-                .onAppear {
-                    withAnimation(.linear(duration: 2).repeatForever(autoreverses: false)) {
-                        shimmerPhase = 1.5
-                    }
-                }
-                .onDisappear {
-                    shimmerPhase = 0
-                }
+                .opacity(engine.state.nameOpacity)
+                .scaleEffect(engine.state.nameScale)
         }
     }
 
@@ -169,7 +151,7 @@ struct AnimationView: View {
     }
 
     private var phaseText: String {
-        switch engine.phase {
+        switch engine.state.phase {
         case .freeFloat:    return "Flowing"
         case .converging:   return "Forming"
         case .holdingShape: return settings.shape.displayName
@@ -179,7 +161,7 @@ struct AnimationView: View {
     }
 
     private var phaseColor: Color {
-        switch engine.phase {
+        switch engine.state.phase {
         case .freeFloat:    return .blue
         case .converging:   return .orange
         case .holdingShape: return .green

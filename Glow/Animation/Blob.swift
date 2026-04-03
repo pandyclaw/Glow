@@ -13,8 +13,9 @@ struct Blob: Identifiable {
     var phaseY: Double
     var frequencyX: Double
     var frequencyY: Double
-    var amplitudeX: Double
-    var amplitudeY: Double
+    // Amplitudes stored as fractions of screen size
+    var amplitudeXFraction: Double
+    var amplitudeYFraction: Double
 
     // Target position for shape formation
     var targetPosition: CGPoint?
@@ -35,9 +36,18 @@ struct Blob: Identifiable {
         self.phaseY = Double.random(in: 0...(.pi * 2))
         self.frequencyX = Double.random(in: 0.3...0.8)
         self.frequencyY = Double.random(in: 0.3...0.8)
-        self.amplitudeX = Double.random(in: 30...80)
-        self.amplitudeY = Double.random(in: 30...80)
+        // Store as fraction of screen dimension (roughly 0.08–0.2 of width/height)
+        self.amplitudeXFraction = Double.random(in: 0.08...0.2)
+        self.amplitudeYFraction = Double.random(in: 0.08...0.2)
     }
 
     var center: CGPoint { position }
+
+    func amplitudeX(for screenWidth: CGFloat) -> Double {
+        amplitudeXFraction * Double(screenWidth)
+    }
+
+    func amplitudeY(for screenHeight: CGFloat) -> Double {
+        amplitudeYFraction * Double(screenHeight)
+    }
 }
