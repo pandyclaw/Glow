@@ -12,8 +12,6 @@ struct FrameData {
     var nameScale: Double
     var pulseRings: [(radius: CGFloat, opacity: Double, color: Color)]
     var pulseCenter: CGPoint
-    var shapeOpacity: Double
-    var nameBlur: CGFloat
 }
 
 class BlobEngine {
@@ -30,11 +28,11 @@ class BlobEngine {
     func computeFrame(at time: Double, shape: ShapeType, speed: Double, touchPoint: CGPoint?, manualRevealElapsed: Double? = nil) -> FrameData {
         let t = time * speed
         let center = CGPoint(x: screenSize.width * 0.5, y: screenSize.height * 0.5)
-        let shapeScale = min(screenSize.width, screenSize.height) * 0.22
+        let shapeScale = min(screenSize.width, screenSize.height) * 0.24
         
-        let ff = 3.0, conv = 2.5, hold = 1.5, pDur = 0.8, pp = 0.5, nr = 4.0, scat = 2.5
-        let cA = ff + conv + hold + pDur + pp + scat
-        let cB = ff + conv + hold + pDur + pp + nr + scat
+        let ff = 3.0, conv = 2.5, hold = 1.5, pDur = 2.0, nr = 3.5, scat = 2.5
+        let cA = ff + conv + hold + pDur + scat
+        let cB = ff + conv + hold + pDur + nr + scat
         let pair = cA + cB
         let pt = t.truncatingRemainder(dividingBy: pair)
         
@@ -47,63 +45,37 @@ class BlobEngine {
             else if c < ff+conv { phase = .converging; prog = (c-ff)/conv }
             else if c < ff+conv+hold { phase = .holdingShape; prog = (c-ff-conv)/hold }
             else if c < ff+conv+hold+pDur { phase = .pulse; prog = (c-ff-conv-hold)/pDur }
-            else if c < ff+conv+hold+pDur+pp { phase = .holdingShape; prog = (c-ff-conv-hold-pDur)/pp }
-            else { phase = .scattering; prog = (c-ff-conv-hold-pDur-pp)/scat }
+            else { phase = .scattering; prog = (c-ff-conv-hold-pDur)/scat }
         } else {
             let c = pt - cA
             if c < ff { phase = .freeFloat; prog = c/ff }
             else if c < ff+conv { phase = .converging; prog = (c-ff)/conv }
             else if c < ff+conv+hold { phase = .holdingShape; prog = (c-ff-conv)/hold }
             else if c < ff+conv+hold+pDur { phase = .pulse; prog = (c-ff-conv-hold)/pDur }
-            else if c < ff+conv+hold+pDur+pp { phase = .holdingShape; prog = (c-ff-conv-hold-pDur)/pp }
-            else if c < ff+conv+hold+pDur+pp+nr { phase = .nameReveal; prog = (c-ff-conv-hold-pDur-pp)/nr }
-            else { phase = .scattering; prog = (c-ff-conv-hold-pDur-pp-nr)/scat }
+            else if c < ff+conv+hold+pDur+nr { phase = .nameReveal; prog = (c-ff-conv-hold-pDur)/nr }
+            else { phase = .scattering; prog = (c-ff-conv-hold-pDur-nr)/scat }
         }
         
         let cycIdx = Int(t / (pair / 2))
         let tgts = shape.formationPoints(count: blobCount)
         var res: [(position: CGPoint, radius: CGFloat, color: Color)] = []
         
-        // Shape outline opacity
-        var shapeOpacity = 0.0
-        switch phase {
-        case .converging: shapeOpacity = Double(eio(prog)) * 0.8
-        case .holdingShape: shapeOpacity = 0.8
-        case .pulse: shapeOpacity = 0.8 * (1 - prog * 0.3)
-        case .nameReveal: shapeOpacity = max(0, 0.8 - prog * 0.5)
-        case .scattering: shapeOpacity = max(0, 0.6 * (1 - prog))
-        default: shapeOpacity = 0
-        }
-        
-        // Name: emerges from blur, scales from small
+        // Name transition: blobs shrink to invisible while name grows
+        var blobShrinkFactor = 1.0
         var nameOp = 0.0
-        var nameSc = 0.3
-        var nameBlur: CGFloat = 20
+        var nameSc = 0.0
         let showName = phase == .nameReveal
+        
         if showName {
-            // First 30%: emerge (blur clears, scale grows, opacity rises)
-            if prog < 0.3 {
-                let p = prog / 0.3
-                nameOp = Double(eoc(p))
-                nameSc = 0.3 + 0.7 * Double(eoc(p))
-                nameBlur = CGFloat(20 * (1 - eoc(p)))
-            }
-            // Middle: fully visible
-            else if prog < 0.75 {
-                nameOp = 1.0; nameSc = 1.0; nameBlur = 0
-            }
-            // Last 25%: fade out
-            else {
-                let p = (prog - 0.75) / 0.25
-                nameOp = 1.0 - Double(eoc(p))
-                nameSc = 1.0 + 0.1 * Double(p)
-                nameBlur = CGFloat(10 * eoc(p))
-            }
+            // Smooth transition: blobs shrink as name grows
+            blobShrinkFactor = 1.0 - prog
+            nameOp = Double(eoc(prog))
+            nameSc = 1.2 * Double(eoc(prog))
         }
         
         for i in 0..<blobCount {
             let col = blobColors[i % blobColors.count]
-            let br: CGFloat = blobCount > 8 ? CGFloat(35 + (i * 5) % 15) : CGFloat(55 + (i * 7) % 20)
+            let br: CGFloat = CGFloat(40 + (i * 4) % 12)
             
             let s = Double(cycIdx * 100 + i)
             let px = sin(s * 0.7) * .pi * 2
@@ -126,22 +98,20 @@ class BlobEngine {
                 let e = eio(prog)
                 pos = lp(fp, tp, t: e)
             case .holdingShape:
-                let w = CGFloat(sin(t*2.5+Double(i)*1.3)*3)
-                let h = CGFloat(cos(t*2+Double(i)*1.6)*3)
+                let w = CGFloat(sin(t*2.5+Double(i)*1.3)*2.5)
+                let h = CGFloat(cos(t*2+Double(i)*1.6)*2.5)
                 pos = CGPoint(x: tp.x + w, y: tp.y + h)
             case .pulse:
-                let pushAmt = sin(prog * .pi) * 0.12
+                let pushAmt = sin(prog * .pi * 0.5) * 0.08
                 let dx = tp.x - center.x, dy = tp.y - center.y
                 pos = CGPoint(x: tp.x + dx * CGFloat(pushAmt), y: tp.y + dy * CGFloat(pushAmt))
             case .nameReveal:
-                // Blobs orbit outward slightly as name emerges
-                let expand = 1.0 + prog * 0.3
-                let w = CGFloat(sin(t*2+Double(i)*0.5) * 5)
-                let h = CGFloat(cos(t*1.8+Double(i)*0.7) * 5)
+                // Blobs collapse toward center as name grows
+                let pull = prog
                 let dx = tp.x - center.x, dy = tp.y - center.y
                 pos = CGPoint(
-                    x: center.x + dx * CGFloat(expand) + w,
-                    y: center.y + dy * CGFloat(expand) + h
+                    x: center.x + dx * CGFloat(1 - pull * 0.8),
+                    y: center.y + dy * CGFloat(1 - pull * 0.8)
                 )
             case .scattering:
                 pos = lp(tp, fp, t: eoc(prog))
@@ -156,20 +126,22 @@ class BlobEngine {
                 }
             }
             
-            let breath = CGFloat(sin(t*1.5+Double(i)*0.7)*4)
-            let pBoost: CGFloat = phase == .pulse ? CGFloat(sin(prog * .pi)*8) : 0
-            res.append((position: pos, radius: br+breath+pBoost, color: col))
+            let breath = CGFloat(sin(t*1.5+Double(i)*0.7)*3)
+            let finalRadius = (br + breath) * CGFloat(blobShrinkFactor)
+            res.append((position: pos, radius: finalRadius, color: col))
         }
         
-        // Pulse rings
+        // Pulse: 6+ rings expanding continuously
         var rings: [(radius: CGFloat, opacity: Double, color: Color)] = []
         if phase == .pulse {
-            let maxR = min(screenSize.width, screenSize.height) * 0.55
-            for ring in 0..<3 {
-                let delay = Double(ring) * 0.12
-                let rp = max(0, min(1, (prog - delay) / (1 - delay)))
-                if rp > 0 {
-                    rings.append((radius: CGFloat(eoc(rp)) * maxR, opacity: (1-rp) * 0.45, color: blobColors.first ?? .white))
+            let maxR = min(screenSize.width, screenSize.height) * 0.7
+            for ring in 0..<6 {
+                let delay = Double(ring) * 0.25
+                let rp = max(0, min(1, (prog - delay) / (1 - delay * 0.3)))
+                if rp > 0.01 {
+                    let r = CGFloat(eoc(rp)) * maxR * 1.2
+                    let fade = max(0, 1.0 - rp * 1.3)
+                    rings.append((radius: r, opacity: fade * 0.6, color: blobColors.first ?? .white))
                 }
             }
         }
@@ -177,8 +149,7 @@ class BlobEngine {
         return FrameData(
             blobs: res, phase: phase, showName: showName,
             nameOpacity: nameOp, nameScale: nameSc,
-            pulseRings: rings, pulseCenter: center,
-            shapeOpacity: shapeOpacity, nameBlur: nameBlur
+            pulseRings: rings, pulseCenter: center
         )
     }
     
