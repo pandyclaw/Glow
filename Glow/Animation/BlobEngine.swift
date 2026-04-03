@@ -139,9 +139,33 @@ class BlobEngine {
                 
             case .converging:
                 let e = eio(prog)
-                pos = lp(CGPoint(x:fp.x+wX,y:fp.y+wY), CGPoint(x:tp.x+wX*CGFloat(1-e),y:tp.y+wY*CGFloat(1-e)), t: e)
-                brightness = (0.3+z*0.3) + Double(e)*0.4
-                r = baseR * (1 + CGFloat(e)*0.15)
+                // Start 3D rotation in the last 40% of convergence
+                let rotBlend = max(0, (prog - 0.6) / 0.4)  // 0 until 60%, then ramps to 1
+                let rotY = t * 0.4
+                let thickness: CGFloat = 35
+                let dx = tp.x - cx, dy = tp.y - cy
+                
+                // 3D target position (blended)
+                let px3 = Double(dx), py3 = Double(dy)
+                let pz3 = (z - 0.5) * 2 * Double(thickness)
+                let cosY = cos(rotY), sinY = sin(rotY)
+                let rx = px3 * cosY + pz3 * sinY
+                let rz = -px3 * sinY + pz3 * cosY
+                let fov = 600.0
+                let perspScale = fov / (fov + rz)
+                let target3dX = cx + CGFloat(rx * perspScale)
+                let target3dY = cy + CGFloat(Double(dy) * perspScale)
+                
+                // Blend between flat target and 3D target
+                let flatTarget = CGPoint(x: tp.x, y: tp.y)
+                let rot3dTarget = CGPoint(x: target3dX, y: target3dY)
+                let blendedTarget = lp(flatTarget, rot3dTarget, t: CGFloat(rotBlend))
+                
+                let windFade = CGFloat(1 - e)
+                pos = lp(CGPoint(x: fp.x + wX, y: fp.y + wY),
+                         CGPoint(x: blendedTarget.x + wX * windFade, y: blendedTarget.y + wY * windFade), t: e)
+                brightness = (0.3 + z * 0.3) + Double(e) * 0.4
+                r = baseR * (1 + CGFloat(e) * 0.15)
                 
             case .holdingShape:
                 // True 3D rotation around Y axis
@@ -222,10 +246,15 @@ class BlobEngine {
         
         var waves:[(scale:Double,opacity:Double)]=[]
         if phase == .pulse {
-            for w in 0..<8 {
-                let delay=Double(w)*0.3
-                let wp=max(0,min(1,(prog*pDur-delay)/(pDur-delay)))
-                if wp>0&&wp<1{waves.append((scale:1+Double(eoc(wp))*5,opacity:max(0,(1-wp)*0.5)))}
+            // Fewer waves, more spaced out, last longer
+            for w in 0..<5 {
+                let delay = Double(w) * 0.55  // slower frequency
+                let wp = max(0, min(1, (prog * pDur - delay) / max(0.1, pDur - delay)))
+                if wp > 0.001 && wp < 1 {
+                    let scale = 1.0 + Double(eoc(wp)) * 6.0  // expand further
+                    let opacity = max(0, pow(1.0 - wp, 1.5) * 0.55)  // slower fade
+                    waves.append((scale: scale, opacity: opacity))
+                }
             }
         }
         
