@@ -82,7 +82,7 @@ class BlobEngine {
             else{phase = .scattering;prog=(c-ff-conv-hold-pDur-nr)/scat}
         }
         
-        let heartPts = shape.formationPoints(count: count)
+        let pts3D = shape.formationPoints3D(count: count)
         var particles: [Particle] = []
         var heartGlow = 0.0
         var nameOp = 0.0, nameSc = 0.0
@@ -113,7 +113,9 @@ class BlobEngine {
             let freeY = cy + CGFloat(cos(t*0.18*parallax + py) * Double(ay) + cos(t*0.45*parallax + px*0.6) * Double(ay)*0.2)
             let fp = CGPoint(x: freeX, y: freeY)
             
-            let tp = CGPoint(x: cx + heartPts[i].x * shapeScale, y: cy + heartPts[i].y * shapeScale)
+            let p3 = pts3D[i]
+            let tp = CGPoint(x: cx + CGFloat(p3.x) * shapeScale, y: cy + CGFloat(p3.y) * shapeScale)
+            let pz = p3.z  // native 3D z from shape
             
             var pos: CGPoint
             var brightness = (0.3 + z * 0.4) + sin(t*2.5+seed)*0.15  // depth-based brightness + twinkle
@@ -147,7 +149,7 @@ class BlobEngine {
                 
                 // 3D target position (blended)
                 let px3 = Double(dx), py3 = Double(dy)
-                let pz3 = (z - 0.5) * 2 * Double(thickness)
+                let pz3 = pz * Double(thickness)  // use shape's native z
                 let cosY = cos(rotY), sinY = sin(rotY)
                 let rx = px3 * cosY + pz3 * sinY
                 let rz = -px3 * sinY + pz3 * cosY
@@ -175,7 +177,7 @@ class BlobEngine {
                 let thickness: CGFloat = 55  // heart depth in points
                 let px3 = Double(dx)
                 let py3 = Double(dy)
-                let pz3 = (z - 0.5) * 2 * Double(thickness)  // -thickness...+thickness
+                let pz3 = pz * Double(thickness)  // use shape's native z  // -thickness...+thickness
                 // Y-axis rotation matrix
                 let cosY = cos(rotY), sinY = sin(rotY)
                 let rx = px3 * cosY + pz3 * sinY
@@ -202,7 +204,7 @@ class BlobEngine {
                 let dx = tp.x-cx, dy = tp.y-cy
                 let thickness: CGFloat = 55
                 let px3 = Double(dx), py3 = Double(dy)
-                let pz3 = (z - 0.5) * 2 * Double(thickness)
+                let pz3 = pz * Double(thickness)  // use shape's native z
                 let cosY = cos(rotY), sinY = sin(rotY)
                 let rx = px3 * cosY + pz3 * sinY
                 let ry = py3

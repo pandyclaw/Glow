@@ -1,5 +1,11 @@
 import SwiftUI
 
+struct Point3D {
+    var x: Double
+    var y: Double  
+    var z: Double
+}
+
 enum ShapeType: String, CaseIterable, Identifiable, Codable {
     case heart, circle, star, diamond, infinity
     var id: String { rawValue }
@@ -14,86 +20,107 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
         }
     }
     
-    func formationPoints(count: Int) -> [CGPoint] {
+    func formationPoints3D(count: Int) -> [Point3D] {
         switch self {
-        case .heart: return heartFilled(count: count)
-        case .circle: return circleFilled(count: count)
-        case .star: return starFilled(count: count)
-        case .diamond: return diamondFilled(count: count)
-        case .infinity: return infinityFilled(count: count)
+        case .heart: return heartVolume(count: count)
+        case .circle: return sphereVolume(count: count)
+        case .star: return starVolume(count: count)
+        case .diamond: return diamondVolume(count: count)
+        case .infinity: return infinityVolume(count: count)
         }
     }
     
-    private func heartFilled(count: Int) -> [CGPoint] {
-        // Implicit heart: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
-        // x in [-1.3, 1.3], y in [-1.2, 1.3] (y UP)
-        // Output: normalized so heart fits in -1...1
-        var pts: [CGPoint] = []
-        var rng = count + 42
-        func nextR() -> Double {
-            rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff
-            return Double(rng) / Double(0x7fffffff)
-        }
+    // Keep 2D for compatibility
+    func formationPoints(count: Int) -> [CGPoint] {
+        formationPoints3D(count: count).map { CGPoint(x: $0.x, y: $0.y) }
+    }
+    
+    private func rng(_ seed: inout Int) -> Double {
+        seed = (seed &* 1103515245 &+ 12345) & 0x7fffffff
+        return Double(seed) / Double(0x7fffffff)
+    }
+    
+    private func heartVolume(count: Int) -> [Point3D] {
+        var pts: [Point3D] = []
+        var seed = count + 42
         func insideHeart(_ x: Double, _ y: Double) -> Bool {
-            let x2 = x * x, y2 = y * y
-            let v = x2 + y2 - 1
-            return v * v * v - x2 * y * y2 <= 0
+            let x2 = x*x, y2 = y*y, v = x2+y2-1
+            return v*v*v - x2*y*y2 <= 0
         }
         while pts.count < count {
-            // Sample in heart's bounding box
-            let x = nextR() * 2.6 - 1.3  // -1.3 to 1.3
-            let y = nextR() * 2.5 - 1.2  // -1.2 to 1.3
-            if insideHeart(x, y) {
-                // Output: x stays, y inverted (screen y is down)
-                // Scale to fit in -1...1 range
-                pts.append(CGPoint(x: x * 0.75, y: -y * 0.75))
+            let x = rng(&seed) * 2.6 - 1.3
+            let y = rng(&seed) * 2.5 - 1.2
+            if insideHeart(x * 0.9, -(y * 0.75 - 0.2)) {
+                // Z based on distance from edge (thicker in center)
+                let hx = x * 0.9, hy = -(y * 0.75 - 0.2)
+                let x2 = hx*hx, y2 = hy*hy, v = x2+y2-1
+                let distFromEdge = -(v*v*v - x2*hy*y2)
+                let maxThickness = sqrt(min(1, distFromEdge * 3))
+                let z = (rng(&seed) * 2 - 1) * maxThickness
+                pts.append(Point3D(x: x * 0.75, y: y * 0.75, z: z))
             }
         }
         return pts
     }
     
-    private func circleFilled(count: Int) -> [CGPoint] {
-        var pts: [CGPoint] = []
-        var rng = count
-        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
+    private func sphereVolume(count: Int) -> [Point3D] {
+        var pts: [Point3D] = []
+        var seed = count + 99
+        // Uniform distribution on sphere surface + some interior
         for _ in 0..<count {
-            let a = nextR() * 2 * .pi; let r = sqrt(nextR()) * 0.95
-            pts.append(CGPoint(x: r * cos(a), y: r * sin(a)))
+            // Random point in sphere using rejection
+            var x: Double, y: Double, z: Double
+            repeat {
+                x = rng(&seed) * 2 - 1
+                y = rng(&seed) * 2 - 1
+                z = rng(&seed) * 2 - 1
+            } while x*x + y*y + z*z > 1
+            pts.append(Point3D(x: x * 0.9, y: y * 0.9, z: z * 0.9))
         }
         return pts
     }
     
-    private func starFilled(count: Int) -> [CGPoint] {
-        var pts: [CGPoint] = []
-        var rng = count
-        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
+    private func starVolume(count: Int) -> [Point3D] {
+        var pts: [Point3D] = []
+        var seed = count + 77
         for _ in 0..<count {
-            let t = nextR() * 2 * .pi; let f = sqrt(nextR())
-            let spikes = 5.0; let halfSpike = .pi / spikes
+            let t = rng(&seed) * 2 * .pi
+            let f = sqrt(rng(&seed))
+            let spikes = 5.0, halfSpike = Double.pi / spikes
             let seg = t.truncatingRemainder(dividingBy: halfSpike * 2)
-            let edgeR = seg < halfSpike ? 1.0 - 0.6 * (seg / halfSpike) : 0.4 + 0.6 * ((seg - halfSpike) / halfSpike)
+            let edgeR = seg < halfSpike ? 1.0 - 0.6*(seg/halfSpike) : 0.4 + 0.6*((seg-halfSpike)/halfSpike)
             let r = edgeR * f
-            pts.append(CGPoint(x: r * cos(t - .pi/2), y: r * sin(t - .pi/2)))
+            let x = r * cos(t - .pi/2)
+            let y = r * sin(t - .pi/2)
+            let maxZ = sqrt(max(0, 1 - (r/edgeR) * (r/edgeR))) * 0.5
+            let z = (rng(&seed) * 2 - 1) * maxZ
+            pts.append(Point3D(x: x, y: y, z: z))
         }
         return pts
     }
     
-    private func diamondFilled(count: Int) -> [CGPoint] {
-        var pts: [CGPoint] = []
-        var rng = count
-        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
-        while pts.count < count { let x = nextR()*2-1; let y = nextR()*2-1; if abs(x)+abs(y)<=1 { pts.append(CGPoint(x:x,y:y)) } }
+    private func diamondVolume(count: Int) -> [Point3D] {
+        // 3D octahedron
+        var pts: [Point3D] = []
+        var seed = count + 55
+        while pts.count < count {
+            let x = rng(&seed)*2-1, y = rng(&seed)*2-1, z = rng(&seed)*2-1
+            if abs(x)+abs(y)+abs(z) <= 1 { pts.append(Point3D(x: x, y: y, z: z)) }
+        }
         return pts
     }
     
-    private func infinityFilled(count: Int) -> [CGPoint] {
-        var pts: [CGPoint] = []
-        var rng = count
-        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
+    private func infinityVolume(count: Int) -> [Point3D] {
+        var pts: [Point3D] = []
+        var seed = count + 33
         for _ in 0..<count {
-            let t = nextR() * 2 * .pi; let f = sqrt(nextR())
+            let t = rng(&seed) * 2 * .pi
+            let f = sqrt(rng(&seed))
             let d = 1 + sin(t)*sin(t)
-            pts.append(CGPoint(x: cos(t)/d*1.5*f, y: sin(t)*cos(t)/d*1.5*f))
+            let x = cos(t)/d * 1.5 * f
+            let y = sin(t)*cos(t)/d * 1.5 * f
+            let z = (rng(&seed) * 2 - 1) * 0.4
+            pts.append(Point3D(x: x, y: y, z: z))
         }
         return pts
     }
