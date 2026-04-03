@@ -31,5 +31,5 @@ class GlowSettings: ObservableObject {
     @Published var speed: AnimationSpeed = .normal
     @Published var particlesEnabled: Bool = true
     @Published var backgroundMode: BackgroundMode = .dark
-    @Published var blobCount: Int = 5
+    @Published var blobCount: Int = 12
 }
