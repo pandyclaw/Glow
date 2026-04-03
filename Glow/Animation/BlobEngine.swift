@@ -195,8 +195,8 @@ class BlobEngine {
                 pos = CGPoint(x: beatX + wX, y: beatY + wY)
                 // Depth shading: front bright, back dim
                 let depthNorm = (rz + Double(thickness)) / (2 * Double(thickness))  // 0=back, 1=front
-                brightness = max(0.05, depthNorm * 0.8 + 0.15) + sin(t*3.5+seed)*0.05
-                r = baseR * CGFloat(0.7 + depthNorm * 0.6) * CGFloat(perspScale)
+                brightness = max(0.35, depthNorm * 0.4 + 0.45) + sin(t*3.5+seed)*0.05
+                r = baseR * CGFloat(0.85 + depthNorm * 0.3) * CGFloat(perspScale)
                 
             case .pulse:
                 let pushAmt = sin(prog * .pi * 0.5) * 0.12
@@ -220,7 +220,7 @@ class BlobEngine {
                 let bsy = cy + (sy - cy) * CGFloat(pulseBeat)
                 pos = CGPoint(x: bsx + (bsx - cx) * CGFloat(pushAmt) + wX, y: bsy + (bsy - cy) * CGFloat(pushAmt) + wY)
                 let depthNorm = (rz + Double(thickness)) / (2 * Double(thickness))
-                brightness = max(0.1, depthNorm * 0.7 + 0.2)
+                brightness = max(0.35, depthNorm * 0.35 + 0.5)
                 
             case .nameReveal:
                 if prog < 0.6 {
