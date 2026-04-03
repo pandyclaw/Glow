@@ -13,7 +13,6 @@
 		A10004 /* GlowSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10004; };
 		A10005 /* Blob.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10005; };
 		A10006 /* BlobEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10006; };
-		A10007 /* MetaballRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10007; };
 		A10008 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10008; };
 		A10009 /* AnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10009; };
 		A10010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10010; };
@@ -28,7 +27,6 @@
 		B10004 /* GlowSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowSettings.swift; sourceTree = "<group>"; };
 		B10005 /* Blob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blob.swift; sourceTree = "<group>"; };
 		B10006 /* BlobEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlobEngine.swift; sourceTree = "<group>"; };
-		B10007 /* MetaballRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetaballRenderer.swift; sourceTree = "<group>"; };
 		B10008 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		B10009 /* AnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationView.swift; sourceTree = "<group>"; };
 		B10010 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -94,7 +92,6 @@
 			children = (
 				B10005 /* Blob.swift */,
 				B10006 /* BlobEngine.swift */,
-				B10007 /* MetaballRenderer.swift */,
 			);
 			path = Animation;
 			sourceTree = "<group>";
@@ -191,7 +188,6 @@
 				A10004 /* GlowSettings.swift in Sources */,
 				A10005 /* Blob.swift in Sources */,
 				A10006 /* BlobEngine.swift in Sources */,
-				A10007 /* MetaballRenderer.swift in Sources */,
 				A10008 /* WelcomeView.swift in Sources */,
 				A10009 /* AnimationView.swift in Sources */,
 				A10010 /* SettingsView.swift in Sources */,
