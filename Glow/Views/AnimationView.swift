@@ -63,7 +63,7 @@ struct AnimationView: View {
                             for p in f.particles {
                                 guard p.radius > 0.3 else { continue }
                                 // Outer glow
-                                let glowR = p.radius * 6
+                                let glowR = p.radius * 4
                                 let glowRect = CGRect(x: p.position.x - glowR, y: p.position.y - glowR, width: glowR * 2, height: glowR * 2)
                                 ctx.fill(Circle().path(in: glowRect), with: .radialGradient(
                                     Gradient(stops: [
@@ -110,7 +110,7 @@ struct AnimationView: View {
                     Spacer()
                 }
             }
-            .onAppear { if !isSetup { engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 70); startTime = Date(); isSetup = true } }
+            .onAppear { if !isSetup { engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 300); startTime = Date(); isSetup = true } }
             .contentShape(Rectangle())
             .onTapGesture { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
             .gesture(DragGesture(minimumDistance: 0).onChanged { touchPoint = $0.location }.onEnded { _ in touchPoint = nil })

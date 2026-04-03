@@ -30,7 +30,7 @@ class BlobEngine {
     private var count: Int = 0
     
     func setup(size: CGSize, colors: [Color], count: Int) {
-        screenSize = size; self.colors = colors; self.count = max(count, 60)
+        screenSize = size; self.colors = colors; self.count = max(count, 300)
     }
     
     func computeFrame(at time: Double, shape: ShapeType, speed: Double, touchPoint: CGPoint?, manualRevealElapsed: Double? = nil) -> FrameData {
@@ -87,10 +87,10 @@ class BlobEngine {
             let px = sin(seed * 0.37) * .pi * 2
             let py = cos(seed * 0.73) * .pi * 2
             let fm = 0.6 + sin(seed * 0.19) * 0.4
-            let baseR: CGFloat = CGFloat(2.5 + sin(seed * 0.53) * 2.5) // 0.5 - 5pt radius
+            let baseR: CGFloat = CGFloat(1.0 + sin(seed * 0.53) * 1.5) // 0.5 - 5pt radius
             
             // Free position: drifting stardust
-            let ax = screenSize.width * 0.35, ay = screenSize.height * 0.3
+            let ax = screenSize.width * 0.45, ay = screenSize.height * 0.4
             let freeX = cx + CGFloat(sin(t * 0.3 * fm + px) * Double(ax) + sin(t * 0.9 * fm + py * 0.5) * Double(ax) * 0.3)
             let freeY = cy + CGFloat(cos(t * 0.25 * fm + py) * Double(ay) + cos(t * 0.75 * fm + px * 0.6) * Double(ay) * 0.3)
             let fp = CGPoint(x: freeX, y: freeY)
