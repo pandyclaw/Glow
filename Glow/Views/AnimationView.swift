@@ -3,7 +3,6 @@ import SwiftUI
 struct AnimationView: View {
     @EnvironmentObject var settings: GlowSettings
     @Binding var showSettings: Bool
-    
     @State private var engine = BlobEngine()
     @State private var startTime: Date? = nil
     @State private var touchPoint: CGPoint? = nil
@@ -13,69 +12,32 @@ struct AnimationView: View {
         GeometryReader { geo in
             ZStack {
                 settings.theme.gradient.ignoresSafeArea()
-                
                 TimelineView(.animation) { context in
-                    AnimationCanvas(
-                        engine: engine,
-                        startTime: startTime,
-                        settings: settings,
-                        touchPoint: touchPoint,
-                        isSetup: isSetup
-                    )
+                    AnimationCanvas(engine: engine, startTime: startTime, settings: settings, touchPoint: touchPoint, isSetup: isSetup)
                 }
-                
-                // UI overlay
                 VStack {
                     HStack {
                         Button { showSettings = true } label: {
-                            Image(systemName: "gearshape.fill")
-                                .font(.system(size: 20))
-                                .foregroundColor(.white.opacity(0.6))
-                                .frame(width: 44, height: 44)
-                                .background(.ultraThinMaterial, in: Circle())
+                            Image(systemName: "gearshape.fill").font(.system(size: 20)).foregroundColor(.white.opacity(0.6)).frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle())
                         }
                         Spacer()
-                        
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(Color.white.opacity(0.4))
-                                .frame(width: 5, height: 5)
-                            Text("Tap to interact")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundColor(.white.opacity(0.4))
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(.ultraThinMaterial, in: Capsule())
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    
+                    }.padding(.horizontal, 20).padding(.top, 8)
                     Spacer()
                 }
             }
             .onAppear {
                 if !isSetup {
                     engine.setup(size: geo.size, colors: settings.theme.blobColors, count: settings.blobCount)
-                    startTime = Date()
-                    isSetup = true
+                    startTime = Date(); isSetup = true
                 }
             }
             .contentShape(Rectangle())
-            .onTapGesture {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            }
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { touchPoint = $0.location }
-                    .onEnded { _ in touchPoint = nil }
-            )
-        }
-        .ignoresSafeArea()
+            .onTapGesture { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+            .gesture(DragGesture(minimumDistance: 0).onChanged { touchPoint = $0.location }.onEnded { _ in touchPoint = nil })
+        }.ignoresSafeArea()
     }
 }
 
-// Separate view that reads the timeline date and computes the frame
 struct AnimationCanvas: View {
     let engine: BlobEngine
     let startTime: Date?
@@ -85,78 +47,52 @@ struct AnimationCanvas: View {
     
     var body: some View {
         let elapsed = startTime.map { Date().timeIntervalSince($0) } ?? 0
-        let frame = isSetup
-            ? engine.computeFrame(at: elapsed, shape: settings.shape, speed: settings.speed.multiplier, touchPoint: touchPoint, manualRevealElapsed: nil)
-            : FrameData(blobs: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0.5)
+        let frame = isSetup ? engine.computeFrame(at: elapsed, shape: settings.shape, speed: settings.speed.multiplier, touchPoint: touchPoint) : FrameData(blobs: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0.5, pulseProgress: 0, pulseCenter: .zero)
         
         ZStack {
-            // METABALL RENDERING: Multi-layer with high blur for organic merge
-            
-            // Layer 1: Outer glow (soft, diffuse)
-            ForEach(0..<frame.blobs.count, id: \.self) { i in
-                let blob = frame.blobs[i]
+            // Pulse ring
+            if frame.pulseProgress > 0 {
                 Circle()
-                    .fill(blob.color.opacity(0.25))
-                    .frame(width: blob.radius * 4, height: blob.radius * 4)
-                    .blur(radius: 35)
-                    .position(blob.position)
-            }
-            
-            // Layer 2: Main blob (radial gradient)
-            ForEach(0..<frame.blobs.count, id: \.self) { i in
-                let blob = frame.blobs[i]
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [blob.color.opacity(0.95), blob.color.opacity(0.5), blob.color.opacity(0)],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: blob.radius * 1.5
-                        )
-                    )
-                    .frame(width: blob.radius * 3, height: blob.radius * 3)
-                    .blur(radius: 25)
-                    .position(blob.position)
-            }
-            
-            // Layer 3: Core (solid center)
-            ForEach(0..<frame.blobs.count, id: \.self) { i in
-                let blob = frame.blobs[i]
-                Circle()
-                    .fill(blob.color.opacity(0.8))
-                    .frame(width: blob.radius * 1.8, height: blob.radius * 1.8)
+                    .stroke(settings.theme.primaryColor.opacity(0.6 * (1 - frame.pulseProgress)), lineWidth: CGFloat(3 * (1 - frame.pulseProgress)))
+                    .frame(width: CGFloat(frame.pulseProgress) * 400, height: CGFloat(frame.pulseProgress) * 400)
+                    .position(frame.pulseCenter)
                     .blur(radius: 8)
-                    .position(blob.position)
+                
+                Circle()
+                    .fill(settings.theme.primaryColor.opacity(0.15 * (1 - frame.pulseProgress)))
+                    .frame(width: CGFloat(frame.pulseProgress) * 350, height: CGFloat(frame.pulseProgress) * 350)
+                    .position(frame.pulseCenter)
+                    .blur(radius: 20)
             }
             
-            // Glass highlight (subtle shine)
+            // Outer glow
             ForEach(0..<frame.blobs.count, id: \.self) { i in
-                let blob = frame.blobs[i]
-                Ellipse()
-                    .fill(.white.opacity(0.12))
-                    .frame(width: blob.radius * 0.9, height: blob.radius * 0.5)
-                    .position(x: blob.position.x - blob.radius * 0.2, y: blob.position.y - blob.radius * 0.2)
-                    .blur(radius: 3)
+                let b = frame.blobs[i]
+                Circle().fill(b.color.opacity(0.25)).frame(width: b.radius*4, height: b.radius*4).blur(radius: 35).position(b.position)
             }
-            
-            // Name reveal with shimmer
+            // Main blob
+            ForEach(0..<frame.blobs.count, id: \.self) { i in
+                let b = frame.blobs[i]
+                Circle().fill(RadialGradient(colors: [b.color.opacity(0.95), b.color.opacity(0.5), b.color.opacity(0)], center: .center, startRadius: 0, endRadius: b.radius*1.5)).frame(width: b.radius*3, height: b.radius*3).blur(radius: 25).position(b.position)
+            }
+            // Core
+            ForEach(0..<frame.blobs.count, id: \.self) { i in
+                let b = frame.blobs[i]
+                Circle().fill(b.color.opacity(0.8)).frame(width: b.radius*1.8, height: b.radius*1.8).blur(radius: 8).position(b.position)
+            }
+            // Glass highlight
+            ForEach(0..<frame.blobs.count, id: \.self) { i in
+                let b = frame.blobs[i]
+                Ellipse().fill(Color.white.opacity(0.12)).frame(width: b.radius*0.9, height: b.radius*0.5).position(x: b.position.x - b.radius*0.2, y: b.position.y - b.radius*0.2).blur(radius: 3)
+            }
+            // Name
             if frame.showName {
-                Text(settings.name)
-                    .font(.system(size: 54, weight: .bold, design: .rounded))
-                    .tracking(1)
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [settings.theme.primaryColor, .white, settings.theme.secondaryColor],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
+                Text(settings.name).font(.system(size: 54, weight: .bold, design: .rounded)).tracking(1)
+                    .foregroundStyle(LinearGradient(colors: [settings.theme.primaryColor, .white, settings.theme.secondaryColor], startPoint: .leading, endPoint: .trailing))
                     .shadow(color: settings.theme.primaryColor.opacity(0.9), radius: 40)
                     .shadow(color: settings.theme.primaryColor.opacity(0.4), radius: 15)
-                    .opacity(frame.nameOpacity)
-                    .scaleEffect(frame.nameScale)
+                    .opacity(frame.nameOpacity).scaleEffect(frame.nameScale)
             }
-        }
-        .brightness(0.05)  // Slight overall brightening for luxury feel
+        }.brightness(0.05)
     }
 }
