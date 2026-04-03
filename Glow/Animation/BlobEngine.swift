@@ -277,7 +277,7 @@ class BlobEngine {
                 if age >= 0 && age < 3.5 {  // waves last 3.5 seconds
                     let wp = age / 3.5
                     let scale = 1.0 + Double(eoc(wp)) * 6.0
-                    let opacity = max(0, pow(1.0 - wp, 1.8) * 0.5)
+                    let opacity = max(0, pow(1.0 - wp, 1.5) * 0.85)
                     waves.append((scale: scale, opacity: opacity))
                 }
             }
