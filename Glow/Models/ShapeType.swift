@@ -25,31 +25,29 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
     }
     
     private func heartFilled(count: Int) -> [CGPoint] {
+        // Implicit heart: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
+        // x in [-1.3, 1.3], y in [-1.2, 1.3] (y UP)
+        // Output: normalized so heart fits in -1...1
         var pts: [CGPoint] = []
         var rng = count + 42
         func nextR() -> Double {
             rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff
             return Double(rng) / Double(0x7fffffff)
         }
-        
-        // Use parametric heart to generate filled points:
-        // Pick random angle t, random fill factor f (0=center, 1=edge)
-        // Position = center + (heartPoint(t) - center) * f
-        // This guarantees all points are inside the heart
-        for _ in 0..<count {
-            let t = nextR() * 2 * .pi
-            let fillFactor = sqrt(nextR())  // sqrt for uniform area distribution
-            
-            // Parametric heart (same as Apple SF Symbol heart)
-            let hx = 16 * pow(sin(t), 3)
-            let hy = -(13 * cos(t) - 5 * cos(2*t) - 2 * cos(3*t) - cos(4*t))
-            
-            // Normalize to -1...1
-            let nx = hx / 17.0
-            let ny = hy / 17.0
-            
-            // Fill: scale from center (0,0) to edge by fillFactor
-            pts.append(CGPoint(x: nx * fillFactor, y: ny * fillFactor))
+        func insideHeart(_ x: Double, _ y: Double) -> Bool {
+            let x2 = x * x, y2 = y * y
+            let v = x2 + y2 - 1
+            return v * v * v - x2 * y * y2 <= 0
+        }
+        while pts.count < count {
+            // Sample in heart's bounding box
+            let x = nextR() * 2.6 - 1.3  // -1.3 to 1.3
+            let y = nextR() * 2.5 - 1.2  // -1.2 to 1.3
+            if insideHeart(x, y) {
+                // Output: x stays, y inverted (screen y is down)
+                // Scale to fit in -1...1 range
+                pts.append(CGPoint(x: x * 0.75, y: -y * 0.75))
+            }
         }
         return pts
     }
@@ -59,8 +57,7 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
         var rng = count
         func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
         for _ in 0..<count {
-            let a = nextR() * 2 * .pi
-            let r = sqrt(nextR()) * 0.95
+            let a = nextR() * 2 * .pi; let r = sqrt(nextR()) * 0.95
             pts.append(CGPoint(x: r * cos(a), y: r * sin(a)))
         }
         return pts
@@ -71,19 +68,12 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
         var rng = count
         func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
         for _ in 0..<count {
-            let t = nextR() * 2 * .pi
-            let f = sqrt(nextR())
-            let outerR = 1.0
-            let innerR = 0.4
-            let spikes = 5.0
-            let angle = t
-            let halfSpike = .pi / spikes
-            let segment = angle.truncatingRemainder(dividingBy: halfSpike * 2)
-            let edgeR = segment < halfSpike
-                ? outerR - (outerR - innerR) * (segment / halfSpike)
-                : innerR + (outerR - innerR) * ((segment - halfSpike) / halfSpike)
+            let t = nextR() * 2 * .pi; let f = sqrt(nextR())
+            let spikes = 5.0; let halfSpike = .pi / spikes
+            let seg = t.truncatingRemainder(dividingBy: halfSpike * 2)
+            let edgeR = seg < halfSpike ? 1.0 - 0.6 * (seg / halfSpike) : 0.4 + 0.6 * ((seg - halfSpike) / halfSpike)
             let r = edgeR * f
-            pts.append(CGPoint(x: r * cos(angle - .pi/2), y: r * sin(angle - .pi/2)))
+            pts.append(CGPoint(x: r * cos(t - .pi/2), y: r * sin(t - .pi/2)))
         }
         return pts
     }
@@ -92,10 +82,7 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
         var pts: [CGPoint] = []
         var rng = count
         func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
-        while pts.count < count {
-            let x = nextR() * 2 - 1; let y = nextR() * 2 - 1
-            if abs(x) + abs(y) <= 1 { pts.append(CGPoint(x: x, y: y)) }
-        }
+        while pts.count < count { let x = nextR()*2-1; let y = nextR()*2-1; if abs(x)+abs(y)<=1 { pts.append(CGPoint(x:x,y:y)) } }
         return pts
     }
     
@@ -104,10 +91,9 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
         var rng = count
         func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
         for _ in 0..<count {
-            let t = nextR() * 2 * .pi
-            let f = sqrt(nextR())
-            let d = 1 + sin(t) * sin(t)
-            pts.append(CGPoint(x: cos(t) / d * 1.5 * f, y: sin(t) * cos(t) / d * 1.5 * f))
+            let t = nextR() * 2 * .pi; let f = sqrt(nextR())
+            let d = 1 + sin(t)*sin(t)
+            pts.append(CGPoint(x: cos(t)/d*1.5*f, y: sin(t)*cos(t)/d*1.5*f))
         }
         return pts
     }

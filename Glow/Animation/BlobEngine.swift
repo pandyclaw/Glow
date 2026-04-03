@@ -128,20 +128,31 @@ class BlobEngine {
                 r = baseR * (1 + CGFloat(e)*0.15)
                 
             case .holdingShape:
-                // 3D rotation effect: particles shift based on time to simulate slow 3D spin
-                let rotAngle = t * 0.3
+                // 3D rotation: simulate Y-axis rotation of the heart
+                let rotAngle = t * 0.4
                 let dx = tp.x - cx, dy = tp.y - cy
-                // Simulated 3D: x shifts by cos(rot)*z, creating parallax
-                let x3d = dx + CGFloat(cos(rotAngle) * z * 8)
-                let y3d = dy + CGFloat(sin(rotAngle * 0.7) * z * 5)
+                // Y-axis rotation: x compresses by cos(rot), z determines parallax offset
+                let cosRot = cos(rotAngle)
+                let sinRot = sin(rotAngle)
+                let x3d = dx * CGFloat(cosRot) + CGFloat(sinRot * z * 20)
+                let y3d = dy + CGFloat(sin(rotAngle * 0.5) * z * 8)
+                // Depth-based brightness: particles "behind" are dimmer
+                let depthBright = 0.5 + (cosRot * CGFloat(z) + 1) * 0.25
                 pos = CGPoint(x: cx + x3d + wX, y: cy + y3d + wY)
-                brightness = (0.5+z*0.4) + sin(t*3.5+seed)*0.15
-                r = baseR * 1.1
+                brightness = Double(depthBright) + sin(t*3.5+seed)*0.1
+                r = baseR * (0.9 + CGFloat(z) * 0.3)
                 
             case .pulse:
-                let pushAmt = sin(prog * .pi * 0.5) * 0.1
+                let pushAmt = sin(prog * .pi * 0.5) * 0.12
+                let rotAngle = t * 0.4
                 let dx = tp.x-cx, dy = tp.y-cy
-                pos = CGPoint(x: tp.x+dx*CGFloat(pushAmt)+wX, y: tp.y+dy*CGFloat(pushAmt)+wY)
+                let cosRot = cos(rotAngle)
+                let sinRot = sin(rotAngle)
+                let x3d = dx * CGFloat(cosRot) + CGFloat(sinRot * z * 20)
+                let y3d = dy + CGFloat(sin(rotAngle * 0.5) * z * 8)
+                let pushX = x3d * CGFloat(pushAmt)
+                let pushY = y3d * CGFloat(pushAmt)
+                pos = CGPoint(x: cx + x3d + pushX + wX, y: cy + y3d + pushY + wY)
                 brightness = 0.7 + z*0.2
                 
             case .nameReveal:
