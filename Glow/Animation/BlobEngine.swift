@@ -24,24 +24,40 @@ struct BlobConfig {
     let amplitudeY: Double
 }
 
+struct TimedRipple: Identifiable {
+    let id = UUID()
+    let center: CGPoint
+    let color: Color
+    let createdAt: TimeInterval
+}
+
+struct TimedParticle: Identifiable {
+    let id = UUID()
+    let origin: CGPoint
+    let velocity: CGPoint
+    let size: CGFloat
+    let color: Color
+    let rotationSpeed: Double
+    let createdAt: TimeInterval
+}
+
 class BlobEngine {
     var configs: [BlobConfig] = []
     var screenSize: CGSize = .zero
-    
-    // Cycle timing
+
     let freeFloatDur = 3.0
     let convergeDur = 2.5
     let holdDur = 2.0
     let nameRevealDur = 3.5
     let scatterDur = 2.0
-    
+
     var cycleDuration: Double {
         freeFloatDur + convergeDur + holdDur + scatterDur
     }
     var cycleWithNameDuration: Double {
         freeFloatDur + convergeDur + holdDur + nameRevealDur + scatterDur
     }
-    
+
     func setup(size: CGSize, colors: [Color], count: Int) {
         screenSize = size
         configs = (0..<count).map { i in
@@ -58,88 +74,86 @@ class BlobEngine {
             )
         }
     }
-    
-    func computeFrame(at time: Double, shape: ShapeType, speed: Double, touchPoint: CGPoint?) -> FrameData {
+
+    func computeFrame(
+        at time: Double,
+        shape: ShapeType,
+        speed: Double,
+        touchPoint: CGPoint?,
+        manualRevealElapsed: Double?
+    ) -> FrameData {
+        guard !configs.isEmpty, screenSize.width > 0 else {
+            return FrameData(blobs: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0.5)
+        }
+
         let t = time * speed
-        
-        // Determine phase from time
-        // Every other cycle shows the name
-        let cycleA = cycleDuration  // no name
-        let cycleB = cycleWithNameDuration  // with name
-        let pairDuration = cycleA + cycleB
-        let pairTime = t.truncatingRemainder(dividingBy: pairDuration)
-        
-        let (phase, phaseProgress): (AnimationPhase, Double)
-        
-        if pairTime < cycleA {
-            // Cycle A (no name reveal)
-            let ct = pairTime
-            if ct < freeFloatDur {
-                phase = .freeFloat; phaseProgress = ct / freeFloatDur
-            } else if ct < freeFloatDur + convergeDur {
-                phase = .converging; phaseProgress = (ct - freeFloatDur) / convergeDur
-            } else if ct < freeFloatDur + convergeDur + holdDur {
-                phase = .holdingShape; phaseProgress = (ct - freeFloatDur - convergeDur) / holdDur
+
+        // Determine phase — manual reveal overrides normal cycle
+        var phase: AnimationPhase
+        var phaseProgress: Double
+        var isManualReveal = false
+
+        if let manualElapsed = manualRevealElapsed,
+           manualElapsed >= 0, manualElapsed < nameRevealDur + scatterDur {
+            isManualReveal = true
+            if manualElapsed < nameRevealDur {
+                phase = .nameReveal
+                phaseProgress = manualElapsed / nameRevealDur
             } else {
-                phase = .scattering; phaseProgress = (ct - freeFloatDur - convergeDur - holdDur) / scatterDur
+                phase = .scattering
+                phaseProgress = (manualElapsed - nameRevealDur) / scatterDur
             }
         } else {
-            // Cycle B (with name reveal)
-            let ct = pairTime - cycleA
-            if ct < freeFloatDur {
-                phase = .freeFloat; phaseProgress = ct / freeFloatDur
-            } else if ct < freeFloatDur + convergeDur {
-                phase = .converging; phaseProgress = (ct - freeFloatDur) / convergeDur
-            } else if ct < freeFloatDur + convergeDur + holdDur {
-                phase = .holdingShape; phaseProgress = (ct - freeFloatDur - convergeDur) / holdDur
-            } else if ct < freeFloatDur + convergeDur + holdDur + nameRevealDur {
-                phase = .nameReveal; phaseProgress = (ct - freeFloatDur - convergeDur - holdDur) / nameRevealDur
+            let cycleA = cycleDuration
+            let cycleB = cycleWithNameDuration
+            let pairDuration = cycleA + cycleB
+            let pairTime = t.truncatingRemainder(dividingBy: pairDuration)
+
+            if pairTime < cycleA {
+                (phase, phaseProgress) = phaseInCycle(ct: pairTime, hasName: false)
             } else {
-                phase = .scattering; phaseProgress = (ct - freeFloatDur - convergeDur - holdDur - nameRevealDur) / scatterDur
+                (phase, phaseProgress) = phaseInCycle(ct: pairTime - cycleA, hasName: true)
             }
         }
-        
+
+        // Formation targets
+        let formationPts = shape.formationPoints(count: configs.count)
+        let formationTargets = formationPts.map { p in
+            CGPoint(x: p.x * screenSize.width, y: p.y * screenSize.height)
+        }
+
+        // Manual reveal targets — circle around center
+        let center = CGPoint(x: screenSize.width / 2, y: screenSize.height / 2)
+        let manualTargets = configs.indices.map { i -> CGPoint in
+            let angle = Double(i) / Double(configs.count) * .pi * 2
+            return CGPoint(x: center.x + CGFloat(cos(angle)) * 60, y: center.y + CGFloat(sin(angle)) * 60)
+        }
+
+        let targets = isManualReveal ? manualTargets : formationTargets
+
         // Compute blob positions
-        let targets = shape.formationPoints(count: configs.count)
         var blobs: [(position: CGPoint, radius: CGFloat, color: Color)] = []
-        
+
         for (i, config) in configs.enumerated() {
-            // Free-floating position (always computed from time)
-            let cx = screenSize.width * 0.5
-            let cy = screenSize.height * 0.5
-            let freeX = cx + CGFloat(sin(t * config.frequencyX + config.phaseX) * config.amplitudeX)
-                + CGFloat(sin(t * config.frequencyX * 0.6 + config.phaseY) * config.amplitudeX * 0.4)
-            let freeY = cy + CGFloat(cos(t * config.frequencyY + config.phaseY) * config.amplitudeY)
-                + CGFloat(cos(t * config.frequencyY * 0.7 + config.phaseX) * config.amplitudeY * 0.3)
-            
-            let freePos = CGPoint(x: freeX, y: freeY)
-            
-            // Target position for shape formation
-            let targetPos = CGPoint(
-                x: targets[i].x * screenSize.width,
-                y: targets[i].y * screenSize.height
-            )
-            
-            // Interpolate based on phase
+            let freePos = freePosition(config: config, time: t)
+            let targetPos = targets[i]
+
             var pos: CGPoint
             switch phase {
             case .freeFloat:
                 pos = freePos
             case .converging:
-                // Smooth ease-in from free to target
                 let ease = smoothstep(phaseProgress)
                 pos = lerp(freePos, targetPos, t: ease)
             case .holdingShape, .nameReveal:
-                // At target with gentle wobble
                 let wobbleX = CGFloat(sin(t * 3 + Double(i) * 1.5) * 3)
                 let wobbleY = CGFloat(cos(t * 2.5 + Double(i) * 1.2) * 3)
                 pos = CGPoint(x: targetPos.x + wobbleX, y: targetPos.y + wobbleY)
             case .scattering:
-                // Smooth ease-out from target to free
                 let ease = smoothstep(phaseProgress)
                 pos = lerp(targetPos, freePos, t: ease)
             }
-            
+
             // Touch attraction
             if let touch = touchPoint {
                 let dx = touch.x - pos.x
@@ -151,24 +165,26 @@ class BlobEngine {
                     pos.y += dy / dist * strength
                 }
             }
-            
+
             // Breathing radius
             let radius = config.baseRadius + CGFloat(sin(t * 2 + Double(i)) * 5)
-            
+
+            // Clamp to screen
+            pos.x = max(radius, min(screenSize.width - radius, pos.x))
+            pos.y = max(radius, min(screenSize.height - radius, pos.y))
+
             blobs.append((position: pos, radius: radius, color: config.color))
         }
-        
+
         // Name visibility
         let showName = phase == .nameReveal
         var nameOpacity = 0.0
         var nameScale = 0.5
         if phase == .nameReveal {
             if phaseProgress < 0.2 {
-                // Fade in
                 nameOpacity = phaseProgress / 0.2
                 nameScale = 0.5 + 0.5 * (phaseProgress / 0.2)
             } else if phaseProgress > 0.8 {
-                // Fade out
                 nameOpacity = (1.0 - phaseProgress) / 0.2
                 nameScale = 1.0
             } else {
@@ -176,7 +192,7 @@ class BlobEngine {
                 nameScale = 1.0
             }
         }
-        
+
         return FrameData(
             blobs: blobs,
             phase: phase,
@@ -185,17 +201,67 @@ class BlobEngine {
             nameScale: nameScale
         )
     }
-    
-    // Smooth interpolation
+
+    // MARK: - Effect rendering (pure functions)
+
+    func renderRipple(_ ripple: TimedRipple, at elapsed: TimeInterval) -> (center: CGPoint, radius: CGFloat, opacity: Double, color: Color)? {
+        let age = elapsed - ripple.createdAt
+        let opacity = 0.6 - age * 1.5
+        guard opacity > 0 else { return nil }
+        return (center: ripple.center, radius: CGFloat(age * 200), opacity: opacity, color: ripple.color)
+    }
+
+    func renderParticle(_ particle: TimedParticle, at elapsed: TimeInterval) -> (position: CGPoint, size: CGFloat, color: Color, life: Double, rotation: Double)? {
+        let age = elapsed - particle.createdAt
+        let life = 1.0 - age * 0.5
+        guard life > 0 else { return nil }
+        let pos = CGPoint(
+            x: particle.origin.x + particle.velocity.x * CGFloat(age),
+            y: particle.origin.y + particle.velocity.y * CGFloat(age) + CGFloat(age * age * 10)
+        )
+        return (position: pos, size: particle.size, color: particle.color, life: life, rotation: particle.rotationSpeed * age)
+    }
+
+    // MARK: - Private
+
+    private func freePosition(config: BlobConfig, time t: Double) -> CGPoint {
+        let cx = screenSize.width * 0.5
+        let cy = screenSize.height * 0.5
+        let x = cx + CGFloat(sin(t * config.frequencyX + config.phaseX) * config.amplitudeX)
+            + CGFloat(sin(t * config.frequencyX * 0.6 + config.phaseY) * config.amplitudeX * 0.4)
+        let y = cy + CGFloat(cos(t * config.frequencyY + config.phaseY) * config.amplitudeY)
+            + CGFloat(cos(t * config.frequencyY * 0.7 + config.phaseX) * config.amplitudeY * 0.3)
+        return CGPoint(x: x, y: y)
+    }
+
+    private func phaseInCycle(ct: Double, hasName: Bool) -> (AnimationPhase, Double) {
+        if ct < freeFloatDur {
+            return (.freeFloat, ct / freeFloatDur)
+        }
+        var rem = ct - freeFloatDur
+        if rem < convergeDur {
+            return (.converging, rem / convergeDur)
+        }
+        rem -= convergeDur
+        if rem < holdDur {
+            return (.holdingShape, rem / holdDur)
+        }
+        rem -= holdDur
+        if hasName {
+            if rem < nameRevealDur {
+                return (.nameReveal, rem / nameRevealDur)
+            }
+            rem -= nameRevealDur
+        }
+        return (.scattering, min(rem / scatterDur, 1))
+    }
+
     private func smoothstep(_ t: Double) -> CGFloat {
         let x = min(max(t, 0), 1)
         return CGFloat(x * x * (3 - 2 * x))
     }
-    
+
     private func lerp(_ a: CGPoint, _ b: CGPoint, t: CGFloat) -> CGPoint {
-        CGPoint(
-            x: a.x + (b.x - a.x) * t,
-            y: a.y + (b.y - a.y) * t
-        )
+        CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
     }
 }
