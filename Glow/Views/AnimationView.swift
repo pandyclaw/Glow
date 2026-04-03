@@ -8,7 +8,6 @@ struct AnimationView: View {
     @State private var startTime: Date? = nil
     @State private var touchPoint: CGPoint? = nil
     @State private var isSetup = false
-    @State private var geoSize: CGSize = .zero
     
     var body: some View {
         GeometryReader { geo in
@@ -36,21 +35,27 @@ struct AnimationView: View {
                                 .background(.ultraThinMaterial, in: Circle())
                         }
                         Spacer()
+                        
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(Color.white.opacity(0.4))
+                                .frame(width: 5, height: 5)
+                            Text("Tap to interact")
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .foregroundColor(.white.opacity(0.4))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.ultraThinMaterial, in: Capsule())
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     
                     Spacer()
-                    
-                    Text("Tap · Drag to attract · Double-tap for name")
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.3))
-                        .padding(.bottom, 30)
                 }
             }
             .onAppear {
                 if !isSetup {
-                    geoSize = geo.size
                     engine.setup(size: geo.size, colors: settings.theme.blobColors, count: settings.blobCount)
                     startTime = Date()
                     isSetup = true
@@ -80,46 +85,65 @@ struct AnimationCanvas: View {
     
     var body: some View {
         let elapsed = startTime.map { Date().timeIntervalSince($0) } ?? 0
-        let frame = isSetup ? engine.computeFrame(at: elapsed, shape: settings.shape, speed: settings.speed.multiplier, touchPoint: touchPoint, manualRevealElapsed: nil) : FrameData(blobs: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0.5)
+        let frame = isSetup
+            ? engine.computeFrame(at: elapsed, shape: settings.shape, speed: settings.speed.multiplier, touchPoint: touchPoint, manualRevealElapsed: nil)
+            : FrameData(blobs: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0.5)
         
         ZStack {
-            // Glowing blob circles
+            // METABALL RENDERING: Multi-layer with high blur for organic merge
+            
+            // Layer 1: Outer glow (soft, diffuse)
             ForEach(0..<frame.blobs.count, id: \.self) { i in
                 let blob = frame.blobs[i]
-                
-                // Outer glow
                 Circle()
-                    .fill(blob.color.opacity(0.4))
-                    .frame(width: blob.radius * 3, height: blob.radius * 3)
-                    .blur(radius: 25)
+                    .fill(blob.color.opacity(0.25))
+                    .frame(width: blob.radius * 4, height: blob.radius * 4)
+                    .blur(radius: 35)
                     .position(blob.position)
-                
-                // Inner solid blob
+            }
+            
+            // Layer 2: Main blob (radial gradient)
+            ForEach(0..<frame.blobs.count, id: \.self) { i in
+                let blob = frame.blobs[i]
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [blob.color, blob.color.opacity(0.6)],
+                            colors: [blob.color.opacity(0.95), blob.color.opacity(0.5), blob.color.opacity(0)],
                             center: .center,
                             startRadius: 0,
-                            endRadius: blob.radius
+                            endRadius: blob.radius * 1.5
                         )
                     )
-                    .frame(width: blob.radius * 2, height: blob.radius * 2)
-                    .blur(radius: 12)
+                    .frame(width: blob.radius * 3, height: blob.radius * 3)
+                    .blur(radius: 25)
                     .position(blob.position)
-                
-                // Glass highlight
-                Ellipse()
-                    .fill(.white.opacity(0.15))
-                    .frame(width: blob.radius * 0.8, height: blob.radius * 0.4)
-                    .position(x: blob.position.x, y: blob.position.y - blob.radius * 0.3)
-                    .blur(radius: 4)
             }
             
-            // Name reveal
+            // Layer 3: Core (solid center)
+            ForEach(0..<frame.blobs.count, id: \.self) { i in
+                let blob = frame.blobs[i]
+                Circle()
+                    .fill(blob.color.opacity(0.8))
+                    .frame(width: blob.radius * 1.8, height: blob.radius * 1.8)
+                    .blur(radius: 8)
+                    .position(blob.position)
+            }
+            
+            // Glass highlight (subtle shine)
+            ForEach(0..<frame.blobs.count, id: \.self) { i in
+                let blob = frame.blobs[i]
+                Ellipse()
+                    .fill(.white.opacity(0.12))
+                    .frame(width: blob.radius * 0.9, height: blob.radius * 0.5)
+                    .position(x: blob.position.x - blob.radius * 0.2, y: blob.position.y - blob.radius * 0.2)
+                    .blur(radius: 3)
+            }
+            
+            // Name reveal with shimmer
             if frame.showName {
                 Text(settings.name)
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
+                    .font(.system(size: 54, weight: .bold, design: .rounded))
+                    .tracking(1)
                     .foregroundStyle(
                         LinearGradient(
                             colors: [settings.theme.primaryColor, .white, settings.theme.secondaryColor],
@@ -127,52 +151,12 @@ struct AnimationCanvas: View {
                             endPoint: .trailing
                         )
                     )
-                    .shadow(color: settings.theme.primaryColor, radius: 30)
-                    .shadow(color: settings.theme.primaryColor.opacity(0.5), radius: 10)
+                    .shadow(color: settings.theme.primaryColor.opacity(0.9), radius: 40)
+                    .shadow(color: settings.theme.primaryColor.opacity(0.4), radius: 15)
                     .opacity(frame.nameOpacity)
                     .scaleEffect(frame.nameScale)
             }
-            
-            // Phase indicator
-            VStack {
-                HStack {
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(phaseColor(frame.phase))
-                            .frame(width: 6, height: 6)
-                        Text(phaseName(frame.phase, settings: settings))
-                            .font(.system(size: 12, design: .rounded))
-                            .foregroundColor(.white.opacity(0.4))
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(.ultraThinMaterial, in: Capsule())
-                }
-                .padding(.trailing, 20)
-                .padding(.top, 60)
-                Spacer()
-            }
         }
-    }
-    
-    func phaseName(_ phase: AnimationPhase, settings: GlowSettings) -> String {
-        switch phase {
-        case .freeFloat: return "Flowing"
-        case .converging: return "Forming"
-        case .holdingShape: return settings.shape.displayName
-        case .nameReveal: return settings.name
-        case .scattering: return "Drifting"
-        }
-    }
-    
-    func phaseColor(_ phase: AnimationPhase) -> Color {
-        switch phase {
-        case .freeFloat: return .cyan
-        case .converging: return .orange
-        case .holdingShape: return .green
-        case .nameReveal: return .pink
-        case .scattering: return .purple
-        }
+        .brightness(0.05)  // Slight overall brightening for luxury feel
     }
 }
