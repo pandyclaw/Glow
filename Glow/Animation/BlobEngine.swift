@@ -20,8 +20,6 @@ struct FrameData {
     var pulseWaves: [(scale: Double, opacity: Double)]
     var pulseCenter: CGPoint
     var heartGlowOpacity: Double
-    var letterPositions: [CGPoint]
-    var letterOpacities: [Double]
 }
 
 class BlobEngine {
@@ -30,7 +28,7 @@ class BlobEngine {
     private var count: Int = 0
     
     func setup(size: CGSize, colors: [Color], count: Int) {
-        screenSize = size; self.colors = colors; self.count = max(count, 300)
+        screenSize = size; self.colors = colors; self.count = max(count, 500)
     }
     
     func computeFrame(at time: Double, shape: ShapeType, speed: Double, touchPoint: CGPoint?, manualRevealElapsed: Double? = nil) -> FrameData {
@@ -62,105 +60,100 @@ class BlobEngine {
             else{phase = .scattering;prog=(c-ff-conv-hold-pDur-nr)/scat}
         }
         
-        let cycIdx = Int(t / (pair / 2))
         let heartPts = shape.formationPoints(count: count)
         var particles: [Particle] = []
-        
         var heartGlow = 0.0
         var nameOp = 0.0, nameSc = 0.0
-        var letterPositions: [CGPoint] = []
-        var letterOpacities: [Double] = []
         
-        // Heart glow intensity
+        // Heart glow
         switch phase {
         case .converging: heartGlow = Double(eio(prog)) * 0.4
         case .holdingShape: heartGlow = 0.4 + sin(t * 1.5) * 0.1
         case .pulse: heartGlow = max(0, 0.4 - prog * 0.3)
-        case .nameReveal:
-            if prog < 0.3 { heartGlow = max(0, 0.3 - prog) }
+        case .nameReveal: if prog < 0.3 { heartGlow = max(0, 0.3 - prog) }
         default: heartGlow = 0
         }
         
         for i in 0..<count {
             let col = colors[i % colors.count]
-            let seed = Double(cycIdx * 1000 + i)
+            let seed = Double(i) * 0.73 + Double(Int(t * 1000) % 1000) * 0.0001
             let px = sin(seed * 0.37) * .pi * 2
             let py = cos(seed * 0.73) * .pi * 2
-            let fm = 0.6 + sin(seed * 0.19) * 0.4
-            let baseR: CGFloat = CGFloat(1.0 + sin(seed * 0.53) * 1.5) // 0.5 - 5pt radius
+            let baseR: CGFloat = CGFloat(0.5 + sin(seed * 0.53) * 0.5)
             
-            // Free position: drifting stardust
-            let ax = screenSize.width * 0.45, ay = screenSize.height * 0.4
-            let freeX = cx + CGFloat(sin(t * 0.3 * fm + px) * Double(ax) + sin(t * 0.9 * fm + py * 0.5) * Double(ax) * 0.3)
-            let freeY = cy + CGFloat(cos(t * 0.25 * fm + py) * Double(ay) + cos(t * 0.75 * fm + px * 0.6) * Double(ay) * 0.3)
+            // Free position: wide drifting field
+            let ax = screenSize.width * 0.5, ay = screenSize.height * 0.45
+            let freeX = cx + CGFloat(sin(t * 0.2 * 0.8 + px) * Double(ax) + sin(t * 0.6 * 0.8 + py * 0.5) * Double(ax) * 0.25)
+            let freeY = cy + CGFloat(cos(t * 0.15 * 0.8 + py) * Double(ay) + cos(t * 0.5 * 0.8 + px * 0.6) * Double(ay) * 0.25)
             let fp = CGPoint(x: freeX, y: freeY)
             
-            // Heart target
+            // Target: filled heart/shape points
             let tp = CGPoint(x: cx + heartPts[i].x * shapeScale, y: cy + heartPts[i].y * shapeScale)
             
             var pos: CGPoint
-            var brightness = 0.6 + sin(t * 2 + seed * 0.1) * 0.3 // twinkling
+            var brightness = 0.5 + sin(t * 2 + seed) * 0.3
             var r = baseR
+            
+            // WIND/NOISE: continuous drift so particles never snap to static spots
+            let windX = sin(t * 0.7 + Double(i) * 0.01) * 15 + sin(t * 0.3 + Double(i) * 0.02) * 8
+            let windY = cos(t * 0.5 + Double(i) * 0.015) * 12 + cos(t * 0.25 + Double(i) * 0.025) * 10
+            let wind = CGPoint(x: windX, y: windY)
             
             switch phase {
             case .freeFloat:
-                pos = fp
+                pos = CGPoint(x: fp.x + windX, y: fp.y + windY)
                 r = baseR * (0.8 + CGFloat(sin(t * 1.5 + seed * 0.2) * 0.3))
                 
             case .converging:
                 let e = eio(prog)
-                pos = lp(fp, tp, t: e)
-                // Particles get brighter as they converge
-                brightness = 0.5 + Double(e) * 0.5
-                r = baseR * (1 + CGFloat(e) * 0.3)
+                let target = CGPoint(x: tp.x + windX * CGFloat(1 - e), y: tp.y + windY * CGFloat(1 - e))
+                pos = lp(fp, target, t: e)
+                brightness = 0.4 + Double(e) * 0.6
+                r = baseR * (1 + CGFloat(e) * 0.2)
                 
             case .holdingShape:
-                // Gentle shimmer at heart positions
-                let shimX = CGFloat(sin(t * 3 + Double(i) * 0.8) * 2)
-                let shimY = CGFloat(cos(t * 2.5 + Double(i) * 1.1) * 2)
-                pos = CGPoint(x: tp.x + shimX, y: tp.y + shimY)
-                brightness = 0.7 + sin(t * 4 + seed * 0.3) * 0.3
-                r = baseR * 1.3
+                // Particles orbit around target with wind, never static
+                let angle = t * 0.8 + Double(i) * 0.01 + seed
+                let drift = 5 + CGFloat(sin(t * 1.2 + seed) * 3)
+                let orbitX = sin(angle) * drift
+                let orbitY = cos(angle) * drift
+                pos = CGPoint(x: tp.x + orbitX + windX * 0.3, y: tp.y + orbitY + windY * 0.3)
+                brightness = 0.65 + sin(t * 3 + seed) * 0.2
+                r = baseR * 1.2
                 
             case .pulse:
-                // Particles push outward along shape normals
-                let pushAmt = sin(prog * .pi * 0.5) * 0.15
+                let pushAmt = sin(prog * .pi * 0.5) * 0.12
                 let dx = tp.x - cx, dy = tp.y - cy
-                pos = CGPoint(x: tp.x + dx * CGFloat(pushAmt), y: tp.y + dy * CGFloat(pushAmt))
-                brightness = 0.8
+                pos = CGPoint(x: tp.x + dx * CGFloat(pushAmt) + windX * 0.2, y: tp.y + dy * CGFloat(pushAmt) + windY * 0.2)
+                brightness = 0.75
                 
             case .nameReveal:
-                // Phase 1 (0-0.25): particles cluster into per-letter groups
-                // Phase 2 (0.25-0.6): clusters drift to letter positions
-                // Phase 3 (0.6-1): particles fade, text appears
                 if prog < 0.6 {
                     let p = min(1, prog / 0.6)
                     let e = eio(Double(p))
-                    // Stay near heart, slight inward pull
-                    let inward = CGFloat(e) * 0.3
-                    pos = CGPoint(x: tp.x + (cx - tp.x) * inward, y: tp.y + (cy - tp.y) * inward)
-                    pos.x += CGFloat(sin(t * 2 + seed) * 3 * (1 - e))
-                    pos.y += CGFloat(cos(t * 1.8 + seed * 0.7) * 3 * (1 - e))
-                    brightness = max(0, 0.8 - Double(p) * 0.6)
-                    r = baseR * CGFloat(max(0.2, 1 - p * 0.7))
+                    let inward = CGFloat(e) * 0.4
+                    pos = CGPoint(
+                        x: tp.x + (cx - tp.x) * inward + windX * CGFloat(1 - e) * 0.5,
+                        y: tp.y + (cy - tp.y) * inward + windY * CGFloat(1 - e) * 0.5
+                    )
+                    brightness = max(0, 0.7 - Double(p) * 0.7)
+                    r = baseR * CGFloat(max(0.2, 1 - p * 0.6))
                 } else {
-                    // Particles mostly gone, name showing
-                    brightness = max(0, 0.2 * (1 - (prog - 0.6) / 0.4))
+                    brightness = max(0, 0.15 * (1 - (prog - 0.6) / 0.4))
                     r = baseR * 0.3
-                    pos = CGPoint(x: tp.x + (cx - tp.x) * 0.3, y: tp.y + (cy - tp.y) * 0.3)
+                    pos = CGPoint(x: tp.x + (cx - tp.x) * 0.3 + windX * 0.1, y: tp.y + (cy - tp.y) * 0.3 + windY * 0.1)
                 }
-                
-                nameOp = prog < 0.4 ? 0 : min(1, Double(eoc((prog - 0.4) / 0.6)))
-                nameSc = prog < 0.4 ? 0.3 : 0.3 + 0.8 * Double(eoc((prog - 0.4) / 0.6))
+                nameOp = prog < 0.35 ? 0 : min(1, Double(eoc((prog - 0.35) / 0.65)))
+                nameSc = prog < 0.35 ? 0.3 : 0.3 + 0.8 * Double(eoc((prog - 0.35) / 0.65))
                 
             case .scattering:
                 let e = eoc(prog)
-                pos = lp(tp, fp, t: e)
+                pos = lp(tp, CGPoint(x: fp.x + windX, y: fp.y + windY), t: e)
                 brightness = 0.3 + Double(1 - e) * 0.5
                 r = baseR * CGFloat(0.5 + e * 0.5)
             }
             
-            // Touch attraction
+            // Touch
             if let touch = touchPoint {
                 let dx = touch.x - pos.x, dy = touch.y - pos.y
                 let dist = sqrt(dx*dx + dy*dy)
@@ -172,10 +165,10 @@ class BlobEngine {
                 }
             }
             
-            particles.append(Particle(position: pos, color: col, radius: max(0.5, r), brightness: min(1, max(0, brightness))))
+            particles.append(Particle(position: pos, color: col, radius: max(0.3, r), brightness: min(1, max(0, brightness))))
         }
         
-        // Pulse waves
+        // Pulse
         var waves: [(scale: Double, opacity: Double)] = []
         if phase == .pulse {
             for w in 0..<8 {
@@ -189,8 +182,7 @@ class BlobEngine {
             particles: particles, phase: phase, showName: phase == .nameReveal && prog > 0.35,
             nameOpacity: nameOp, nameScale: nameSc,
             pulseWaves: waves, pulseCenter: center,
-            heartGlowOpacity: heartGlow,
-            letterPositions: letterPositions, letterOpacities: letterOpacities
+            heartGlowOpacity: heartGlow
         )
     }
     

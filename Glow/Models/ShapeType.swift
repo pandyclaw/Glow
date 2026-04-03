@@ -14,62 +14,93 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
         }
     }
     
-    /// Returns offset points centered at (0,0) in range roughly -1...1
     func formationPoints(count: Int) -> [CGPoint] {
         switch self {
-        case .heart: return heartPoints(count: count)
-        case .circle: return circlePoints(count: count)
-        case .star: return starPoints(count: count)
-        case .diamond: return diamondPoints(count: count)
-        case .infinity: return infinityPoints(count: count)
+        case .heart: return heartFilled(count: count)
+        case .circle: return circleFilled(count: count)
+        case .star: return starFilled(count: count)
+        case .diamond: return diamondFilled(count: count)
+        case .infinity: return infinityFilled(count: count)
         }
     }
     
-    private func heartPoints(count: Int) -> [CGPoint] {
-        // Parametric heart: evenly spaced around the curve
-        (0..<count).map { i in
-            let t = Double(i) / Double(count) * 2 * .pi
-            let x = 16 * pow(sin(t), 3)
-            let y = -(13 * cos(t) - 5 * cos(2*t) - 2 * cos(3*t) - cos(4*t))
-            // Normalize to -1...1 range (heart x range is -16...16, y roughly -17...15)
-            return CGPoint(x: x / 17.0, y: y / 17.0)
+    // Fill the entire heart area with points (not just outline)
+    private func heartFilled(count: Int) -> [CGPoint] {
+        var pts: [CGPoint] = []
+        // Use seeded random for determinism per count
+        var rng = count
+        func nextR() -> Double {
+            rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff
+            return Double(rng) / Double(0x7fffffff)
         }
+        // Heart test: parametric heart at point
+        func isInsideHeart(_ x: Double, _ y: Double) -> Bool {
+            // (x^2 + y^2 - 1)^3 - x^2*y^3 <= 0
+            let x2 = x * x, y2 = y * y
+            let v = x2 + y2 - 1
+            return v * v * v - x2 * y * y2 <= 0
+        }
+        while pts.count < count {
+            let x = nextR() * 2.4 - 1.2
+            let y = nextR() * 2.4 - 1.2
+            // Transform: heart formula uses y inverted, scaled
+            let hx = x * 0.9
+            let hy = -(y * 0.75 - 0.2)
+            if isInsideHeart(hx, hy) {
+                pts.append(CGPoint(x: x * 0.9, y: y * 0.9))
+            }
+        }
+        return pts
     }
     
-    private func circlePoints(count: Int) -> [CGPoint] {
-        (0..<count).map { i in
-            let a = Double(i) / Double(count) * 2 * .pi
-            return CGPoint(x: cos(a), y: sin(a))
+    private func circleFilled(count: Int) -> [CGPoint] {
+        var pts: [CGPoint] = []
+        var rng = count
+        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
+        for _ in 0..<count {
+            let a = nextR() * 2 * .pi
+            let r = sqrt(nextR()) * 0.9
+            pts.append(CGPoint(x: r * cos(a), y: r * sin(a)))
         }
+        return pts
     }
     
-    private func starPoints(count: Int) -> [CGPoint] {
-        (0..<count).map { i in
-            let a = Double(i) / Double(count) * 2 * .pi - .pi / 2
-            let r: Double = i % 2 == 0 ? 1.0 : 0.45
-            return CGPoint(x: r * cos(a), y: r * sin(a))
+    private func starFilled(count: Int) -> [CGPoint] {
+        // Star outline with some fill
+        var pts: [CGPoint] = []
+        var rng = count
+        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
+        for _ in 0..<count {
+            let a = nextR() * 2 * .pi - .pi / 2
+            let maxR = 0.3 + 0.7 * abs(cos(2.5 * (a + .pi / 2)))
+            let r = sqrt(nextR()) * maxR
+            pts.append(CGPoint(x: r * cos(a), y: r * sin(a)))
         }
+        return pts
     }
     
-    private func diamondPoints(count: Int) -> [CGPoint] {
-        let corners: [CGPoint] = [
-            CGPoint(x: 0, y: -1), CGPoint(x: 1, y: 0),
-            CGPoint(x: 0, y: 1), CGPoint(x: -1, y: 0)
-        ]
-        return (0..<count).map { i in
-            let seg = Double(i) / Double(count) * 4
-            let si = Int(seg) % 4
-            let frac = seg - Double(si)
-            let from = corners[si], to = corners[(si+1)%4]
-            return CGPoint(x: from.x + (to.x - from.x) * frac, y: from.y + (to.y - from.y) * frac)
+    private func diamondFilled(count: Int) -> [CGPoint] {
+        var pts: [CGPoint] = []
+        var rng = count
+        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
+        while pts.count < count {
+            let x = nextR() * 2 - 1
+            let y = nextR() * 2 - 1
+            if abs(x) + abs(y) <= 1 { pts.append(CGPoint(x: x, y: y)) }
         }
+        return pts
     }
     
-    private func infinityPoints(count: Int) -> [CGPoint] {
-        (0..<count).map { i in
-            let t = Double(i) / Double(count) * 2 * .pi
+    private func infinityFilled(count: Int) -> [CGPoint] {
+        var pts: [CGPoint] = []
+        var rng = count
+        func nextR() -> Double { rng = (rng &* 1103515245 &+ 12345) & 0x7fffffff; return Double(rng) / Double(0x7fffffff) }
+        for _ in 0..<count {
+            let t = nextR() * 2 * .pi
             let d = 1 + sin(t) * sin(t)
-            return CGPoint(x: cos(t) / d * 1.5, y: sin(t) * cos(t) / d * 1.5)
+            let spread = 0.7 + nextR() * 0.6
+            pts.append(CGPoint(x: cos(t) / d * 1.5 * spread, y: sin(t) * cos(t) / d * 1.5 * spread))
         }
+        return pts
     }
 }

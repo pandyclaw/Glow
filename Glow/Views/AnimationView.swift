@@ -34,7 +34,7 @@ struct AnimationView: View {
                 TimelineView(.animation) { timeline in
                     let elapsed = startTime.map { timeline.date.timeIntervalSince($0) } ?? 0
                     let f = isSetup ? engine.computeFrame(at: elapsed, shape: settings.shape, speed: settings.speed.multiplier, touchPoint: touchPoint)
-                        : FrameData(particles: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0, pulseWaves: [], pulseCenter: .zero, heartGlowOpacity: 0, letterPositions: [], letterOpacities: [])
+                        : FrameData(particles: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0, pulseWaves: [], pulseCenter: .zero, heartGlowOpacity: 0)
                     let hs = min(geo.size.width, geo.size.height) * 0.55
                     
                     ZStack {
@@ -110,7 +110,7 @@ struct AnimationView: View {
                     Spacer()
                 }
             }
-            .onAppear { if !isSetup { engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 300); startTime = Date(); isSetup = true } }
+            .onAppear { if !isSetup { engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 500); startTime = Date(); isSetup = true } }
             .contentShape(Rectangle())
             .onTapGesture { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
             .gesture(DragGesture(minimumDistance: 0).onChanged { touchPoint = $0.location }.onEnded { _ in touchPoint = nil })
