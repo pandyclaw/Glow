@@ -50,19 +50,22 @@ struct AnimationCanvas: View {
         let frame = isSetup ? engine.computeFrame(at: elapsed, shape: settings.shape, speed: settings.speed.multiplier, touchPoint: touchPoint) : FrameData(blobs: [], phase: .freeFloat, showName: false, nameOpacity: 0, nameScale: 0.5, pulseProgress: 0, pulseCenter: .zero)
         
         ZStack {
-            // Pulse ring
+            // Shape-preserving pulse ring (ghost blobs expanding outward)
             if frame.pulseProgress > 0 {
-                Circle()
-                    .stroke(settings.theme.primaryColor.opacity(0.6 * (1 - frame.pulseProgress)), lineWidth: CGFloat(3 * (1 - frame.pulseProgress)))
-                    .frame(width: CGFloat(frame.pulseProgress) * 400, height: CGFloat(frame.pulseProgress) * 400)
-                    .position(frame.pulseCenter)
-                    .blur(radius: 8)
-                
-                Circle()
-                    .fill(settings.theme.primaryColor.opacity(0.15 * (1 - frame.pulseProgress)))
-                    .frame(width: CGFloat(frame.pulseProgress) * 350, height: CGFloat(frame.pulseProgress) * 350)
-                    .position(frame.pulseCenter)
-                    .blur(radius: 20)
+                let fadeOut = 1 - frame.pulseProgress
+                let scale = 1 + frame.pulseProgress * 1.5
+                ForEach(0..<frame.blobs.count, id: \.self) { i in
+                    let b = frame.blobs[i]
+                    let dx = b.position.x - frame.pulseCenter.x
+                    let dy = b.position.y - frame.pulseCenter.y
+                    let px = frame.pulseCenter.x + dx * CGFloat(scale)
+                    let py = frame.pulseCenter.y + dy * CGFloat(scale)
+                    Circle()
+                        .fill(b.color.opacity(0.5 * fadeOut))
+                        .frame(width: b.radius * 2.5, height: b.radius * 2.5)
+                        .blur(radius: 20 + CGFloat(frame.pulseProgress) * 15)
+                        .position(x: px, y: py)
+                }
             }
             
             // Outer glow
