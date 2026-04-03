@@ -110,7 +110,7 @@ struct AnimationView: View {
                     Spacer()
                 }
             }
-            .onAppear { if !isSetup { engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 500); startTime = Date(); isSetup = true } }
+            .onAppear { if !isSetup { engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 800); startTime = Date(); isSetup = true } }
             .contentShape(Rectangle())
             .onTapGesture { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
             .gesture(DragGesture(minimumDistance: 0).onChanged { touchPoint = $0.location }.onEnded { _ in touchPoint = nil })
