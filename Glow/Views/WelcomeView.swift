@@ -3,209 +3,179 @@ import SwiftUI
 struct WelcomeView: View {
     @EnvironmentObject var settings: GlowSettings
     var onStart: () -> Void
-
     @State private var glowPulse = false
     @FocusState private var nameFieldFocused: Bool
-
+    
+    private var canStart: Bool {
+        !settings.name.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+    
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-
-            // Title
-            VStack(spacing: 8) {
-                Text("Glow")
-                    .font(.system(size: 56, weight: .bold, design: .rounded))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [settings.theme.primaryColor, settings.theme.secondaryColor],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .shadow(color: settings.theme.primaryColor.opacity(0.5), radius: 20)
-
-                Text("Watch your name come alive")
-                    .font(.system(size: 16, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6))
-            }
-
-            Spacer().frame(height: 10)
-
-            // Name input
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Enter a name")
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
-
-                TextField("", text: $settings.name, prompt: Text("Someone special...").foregroundColor(.white.opacity(0.3)))
-                    .font(.system(size: 22, weight: .medium, design: .rounded))
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 16)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(.ultraThinMaterial)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(.white.opacity(0.15), lineWidth: 1)
+        ScrollView {
+            VStack(spacing: 0) {
+                Spacer().frame(height: 80)
+                
+                // Hero
+                VStack(spacing: 12) {
+                    Text("Glow")
+                        .font(.system(size: 52, weight: .heavy, design: .rounded))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [settings.theme.primaryColor, settings.theme.secondaryColor],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
-                    )
-                    .focused($nameFieldFocused)
-                    .textInputAutocapitalization(.words)
-                    .submitLabel(.done)
-            }
-            .padding(.horizontal, 32)
-
-            // Shape picker
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Shape")
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
-                    .padding(.leading, 32)
-
-                ShapePicker(selected: $settings.shape, theme: settings.theme)
-            }
-
-            // Theme picker
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Color Theme")
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
-                    .padding(.leading, 32)
-
-                ThemePicker(selected: $settings.theme)
-            }
-
-            Spacer()
-
-            // Start button
-            Button(action: {
-                nameFieldFocused = false
-                let generator = UIImpactFeedbackGenerator(style: .medium)
-                generator.impactOccurred()
-                onStart()
-            }) {
-                Text("Start")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                        )
+                        .shadow(color: settings.theme.primaryColor.opacity(glowPulse ? 0.6 : 0.2), radius: glowPulse ? 30 : 15)
+                    
+                    Text("Watch your name come alive")
+                        .font(.system(size: 17, weight: .regular, design: .rounded))
+                        .foregroundColor(.white.opacity(0.5))
+                }
+                .padding(.bottom, 48)
+                
+                // Name input
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("NAME")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                        .tracking(1.5)
+                    
+                    TextField("", text: $settings.name, prompt: Text("Someone special...").foregroundColor(.white.opacity(0.25)))
+                        .font(.system(size: 20, weight: .medium, design: .rounded))
+                        .foregroundColor(.white)
+                        .padding(16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Color.white.opacity(0.08))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .stroke(nameFieldFocused ? settings.theme.primaryColor.opacity(0.5) : Color.white.opacity(0.1), lineWidth: 1)
+                                )
+                        )
+                        .focused($nameFieldFocused)
+                        .textInputAutocapitalization(.words)
+                        .submitLabel(.done)
+                        .onSubmit { nameFieldFocused = false }
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 32)
+                
+                // Shape picker
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("SHAPE")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                        .tracking(1.5)
+                        .padding(.leading, 24)
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(ShapeType.allCases) { shape in
+                                Button {
+                                    withAnimation(.spring(response: 0.3)) { settings.shape = shape }
+                                    UISelectionFeedbackGenerator().selectionChanged()
+                                } label: {
+                                    VStack(spacing: 6) {
+                                        Image(systemName: shape.iconName)
+                                            .font(.system(size: 22))
+                                            .foregroundColor(settings.shape == shape ? settings.theme.primaryColor : .white.opacity(0.4))
+                                        Text(shape.displayName)
+                                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                                            .foregroundColor(settings.shape == shape ? .white.opacity(0.9) : .white.opacity(0.3))
+                                    }
+                                    .frame(width: 60, height: 60)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .fill(settings.shape == shape ? settings.theme.primaryColor.opacity(0.15) : Color.white.opacity(0.04))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                                    .stroke(settings.shape == shape ? settings.theme.primaryColor.opacity(0.4) : .clear, lineWidth: 1)
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                    }
+                }
+                .padding(.bottom, 28)
+                
+                // Theme picker
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("THEME")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                        .tracking(1.5)
+                        .padding(.leading, 24)
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            ForEach(ColorTheme.allCases) { theme in
+                                Button {
+                                    withAnimation(.spring(response: 0.3)) { settings.theme = theme }
+                                    UISelectionFeedbackGenerator().selectionChanged()
+                                } label: {
+                                    VStack(spacing: 8) {
+                                        ZStack {
+                                            Circle()
+                                                .fill(LinearGradient(colors: [theme.primaryColor, theme.secondaryColor], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                                .frame(width: 40, height: 40)
+                                            
+                                            if settings.theme == theme {
+                                                Circle()
+                                                    .stroke(.white, lineWidth: 2)
+                                                    .frame(width: 48, height: 48)
+                                            }
+                                        }
+                                        .frame(width: 50, height: 50)
+                                        
+                                        Text(theme.displayName)
+                                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                                            .foregroundColor(settings.theme == theme ? .white.opacity(0.9) : .white.opacity(0.3))
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                    }
+                }
+                .padding(.bottom, 48)
+                
+                // Start button
+                Button {
+                    nameFieldFocused = false
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    onStart()
+                } label: {
+                    HStack(spacing: 8) {
+                        Text("Start")
+                            .font(.system(size: 18, weight: .semibold, design: .rounded))
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 16, weight: .semibold))
+                    }
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 18)
+                    .padding(.vertical, 16)
                     .background(
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 20)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [settings.theme.primaryColor, settings.theme.secondaryColor],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-
-                            // Glow effect
-                            RoundedRectangle(cornerRadius: 20)
-                                .fill(settings.theme.primaryColor)
-                                .blur(radius: glowPulse ? 20 : 10)
-                                .opacity(glowPulse ? 0.6 : 0.3)
-                        }
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(
+                                LinearGradient(colors: [settings.theme.primaryColor, settings.theme.secondaryColor], startPoint: .leading, endPoint: .trailing)
+                            )
+                            .shadow(color: settings.theme.primaryColor.opacity(glowPulse ? 0.5 : 0.2), radius: glowPulse ? 20 : 8, y: 4)
                     )
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                }
+                .disabled(!canStart)
+                .opacity(canStart ? 1 : 0.35)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 50)
             }
-            .disabled(settings.name.trimmingCharacters(in: .whitespaces).isEmpty)
-            .opacity(settings.name.trimmingCharacters(in: .whitespaces).isEmpty ? 0.4 : 1)
-            .padding(.horizontal, 32)
-            .padding(.bottom, 40)
         }
+        .scrollDismissesKeyboard(.interactively)
         .onAppear {
             withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
                 glowPulse = true
             }
-        }
-    }
-}
-
-struct ShapePicker: View {
-    @Binding var selected: ShapeType
-    let theme: ColorTheme
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 16) {
-                ForEach(ShapeType.allCases) { shape in
-                    Button {
-                        withAnimation(.spring(response: 0.3)) {
-                            selected = shape
-                        }
-                        let generator = UISelectionFeedbackGenerator()
-                        generator.selectionChanged()
-                    } label: {
-                        VStack(spacing: 6) {
-                            Image(systemName: shape.iconName)
-                                .font(.system(size: 24))
-                                .foregroundColor(selected == shape ? theme.primaryColor : .white.opacity(0.5))
-
-                            Text(shape.displayName)
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundColor(selected == shape ? .white : .white.opacity(0.4))
-                        }
-                        .frame(width: 64, height: 64)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .fill(selected == shape ?
-                                      theme.primaryColor.opacity(0.2) :
-                                        Color.white.opacity(0.05))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(selected == shape ?
-                                                theme.primaryColor.opacity(0.5) :
-                                                    Color.clear, lineWidth: 1)
-                                )
-                        )
-                    }
-                }
-            }
-            .padding(.horizontal, 32)
-        }
-    }
-}
-
-struct ThemePicker: View {
-    @Binding var selected: ColorTheme
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) {
-                ForEach(ColorTheme.allCases) { theme in
-                    Button {
-                        withAnimation(.spring(response: 0.3)) {
-                            selected = theme
-                        }
-                        let generator = UISelectionFeedbackGenerator()
-                        generator.selectionChanged()
-                    } label: {
-                        VStack(spacing: 6) {
-                            Circle()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [theme.primaryColor, theme.secondaryColor],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                                .frame(width: 36, height: 36)
-                                .overlay(
-                                    Circle()
-                                        .stroke(.white.opacity(selected == theme ? 0.8 : 0), lineWidth: 2)
-                                        .scaleEffect(selected == theme ? 1.2 : 1)
-                                )
-
-                            Text(theme.displayName)
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundColor(selected == theme ? .white : .white.opacity(0.4))
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, 32)
         }
     }
 }
