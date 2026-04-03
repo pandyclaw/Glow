@@ -141,8 +141,8 @@ class BlobEngine {
                 let e = eio(prog)
                 // Start 3D rotation in the last 40% of convergence
                 let rotBlend = max(0, (prog - 0.6) / 0.4)  // 0 until 60%, then ramps to 1
-                let rotY = t * 0.4
-                let thickness: CGFloat = 35
+                let rotY = t * 1.2
+                let thickness: CGFloat = 55
                 let dx = tp.x - cx, dy = tp.y - cy
                 
                 // 3D target position (blended)
@@ -169,10 +169,10 @@ class BlobEngine {
                 
             case .holdingShape:
                 // True 3D rotation around Y axis
-                let rotY = t * 0.4
+                let rotY = t * 1.2
                 let dx = tp.x - cx, dy = tp.y - cy
                 // 3D position: (dx, dy, z * thickness)
-                let thickness: CGFloat = 35  // heart depth in points
+                let thickness: CGFloat = 55  // heart depth in points
                 let px3 = Double(dx)
                 let py3 = Double(dy)
                 let pz3 = (z - 0.5) * 2 * Double(thickness)  // -thickness...+thickness
@@ -186,7 +186,11 @@ class BlobEngine {
                 let perspScale = fov / (fov + rz)
                 let screenX = cx + CGFloat(rx * perspScale)
                 let screenY = cy + CGFloat(ry * perspScale)
-                pos = CGPoint(x: screenX + wX, y: screenY + wY)
+                // Heartbeat: rhythmic scale (2 beats per second)
+                let beat = 1.0 + sin(t * 4 * .pi) * 0.06  // ±6% scale
+                let beatX = cx + (screenX - cx) * CGFloat(beat)
+                let beatY = cy + (screenY - cy) * CGFloat(beat)
+                pos = CGPoint(x: beatX + wX, y: beatY + wY)
                 // Depth shading: front bright, back dim
                 let depthNorm = (rz + Double(thickness)) / (2 * Double(thickness))  // 0=back, 1=front
                 brightness = max(0.05, depthNorm * 0.8 + 0.15) + sin(t*3.5+seed)*0.05
@@ -194,9 +198,9 @@ class BlobEngine {
                 
             case .pulse:
                 let pushAmt = sin(prog * .pi * 0.5) * 0.12
-                let rotY = t * 0.4
+                let rotY = t * 1.2
                 let dx = tp.x-cx, dy = tp.y-cy
-                let thickness: CGFloat = 35
+                let thickness: CGFloat = 55
                 let px3 = Double(dx), py3 = Double(dy)
                 let pz3 = (z - 0.5) * 2 * Double(thickness)
                 let cosY = cos(rotY), sinY = sin(rotY)
@@ -209,7 +213,10 @@ class BlobEngine {
                 let sx = cx + CGFloat(rx * perspScale)
                 let sy = cy + CGFloat(ry * perspScale)
                 let pdx = sx - cx, pdy = sy - cy
-                pos = CGPoint(x: sx + pdx * CGFloat(pushAmt) + wX, y: sy + pdy * CGFloat(pushAmt) + wY)
+                let pulseBeat = 1.0 + sin(t * 4 * .pi) * 0.05
+                let bsx = cx + (sx - cx) * CGFloat(pulseBeat)
+                let bsy = cy + (sy - cy) * CGFloat(pulseBeat)
+                pos = CGPoint(x: bsx + (bsx - cx) * CGFloat(pushAmt) + wX, y: bsy + (bsy - cy) * CGFloat(pushAmt) + wY)
                 let depthNorm = (rz + Double(thickness)) / (2 * Double(thickness))
                 brightness = max(0.1, depthNorm * 0.7 + 0.2)
                 
