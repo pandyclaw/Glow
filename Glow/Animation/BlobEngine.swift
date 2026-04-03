@@ -59,7 +59,7 @@ class BlobEngine {
         let center = CGPoint(x: cx, y: cy)
         let shapeScale = min(screenSize.width, screenSize.height) * 0.28  // bigger shape
         
-        let ff=4.0, conv=2.5, hold=2.0, pDur=3.0, nr=4.5, scat=3.0
+        let ff=4.0, conv=2.5, hold=4.0, pDur=4.0, nr=4.5, scat=3.0
         let cA = ff+conv+hold+pDur+scat
         let cB = ff+conv+hold+pDur+nr+scat
         let pair = cA+cB
@@ -90,7 +90,7 @@ class BlobEngine {
         switch phase {
         case .converging: heartGlow = Double(eio(prog)) * 0.35
         case .holdingShape: heartGlow = 0.35 + sin(t*1.5)*0.08
-        case .pulse: heartGlow = max(0, 0.35-prog*0.25)
+        case .pulse: heartGlow = max(0, 0.35 - prog * 0.15)  // fade slower
         case .nameReveal: if prog<0.3{heartGlow=max(0,0.25-prog)}
         default: heartGlow = 0
         }
@@ -253,15 +253,31 @@ class BlobEngine {
             particles.append(Particle(position:pos,color:col,radius:max(0.3,r),brightness:min(1,max(0,brightness))))
         }
         
+        // Pulse waves tied to heartbeat — each contraction emits a wave
+        // Beat frequency: 2Hz (sin(t * 4π)), waves during hold AND pulse phases
         var waves:[(scale:Double,opacity:Double)]=[]
-        if phase == .pulse {
-            // Fewer waves, more spaced out, last longer
-            for w in 0..<5 {
-                let delay = Double(w) * 0.55  // slower frequency
-                let wp = max(0, min(1, (prog * pDur - delay) / max(0.1, pDur - delay)))
-                if wp > 0.001 && wp < 1 {
-                    let scale = 1.0 + Double(eoc(wp)) * 6.0  // expand further
-                    let opacity = max(0, pow(1.0 - wp, 1.5) * 0.55)  // slower fade
+        let beatFreq = 4.0 * .pi  // 2 beats per second
+        if phase == .holdingShape || phase == .pulse {
+            // Calculate elapsed time since hold started
+            let holdStart = ff + conv
+            let elapsed: Double
+            if phase == .holdingShape {
+                elapsed = prog * hold
+            } else {
+                elapsed = hold + prog * pDur
+            }
+            let totalDur = hold + pDur
+            
+            // Each beat at t = n * 0.5s emits a wave
+            let beatInterval = 0.5  // 2Hz
+            let numBeats = Int(elapsed / beatInterval)
+            for b in max(0, numBeats - 6)..<(numBeats + 1) {
+                let beatTime = Double(b) * beatInterval
+                let age = elapsed - beatTime
+                if age >= 0 && age < 3.5 {  // waves last 3.5 seconds
+                    let wp = age / 3.5
+                    let scale = 1.0 + Double(eoc(wp)) * 6.0
+                    let opacity = max(0, pow(1.0 - wp, 1.8) * 0.5)
                     waves.append((scale: scale, opacity: opacity))
                 }
             }
