@@ -41,23 +41,72 @@ enum ShapeType: String, CaseIterable, Identifiable, Codable {
     }
     
     private func heartVolume(count: Int) -> [Point3D] {
+        // 3D heart via revolution: at each y-level, the cross-section
+        // is a circle whose radius equals the heart's width at that y.
+        // This creates a rounded, balloon-like 3D heart.
         var pts: [Point3D] = []
         var seed = count + 42
+        
         func insideHeart(_ x: Double, _ y: Double) -> Bool {
             let x2 = x*x, y2 = y*y, v = x2+y2-1
             return v*v*v - x2*y*y2 <= 0
         }
+        
+        // Find heart width at a given y (in heart space, y points UP)
+        func heartWidth(at y: Double) -> Double {
+            var maxX = 0.0
+            for xi in stride(from: 0.0, through: 1.3, by: 0.01) {
+                if insideHeart(xi, y) { maxX = xi }
+            }
+            return maxX
+        }
+        
+        // Check if y-level has two lobes (cleft at top)
+        func hasCleft(at y: Double) -> Bool {
+            return y > 0.85 && !insideHeart(0, y)
+        }
+        
         while pts.count < count {
-            let x = rng(&seed) * 2.6 - 1.3
-            let y = rng(&seed) * 2.5 - 1.2
-            if insideHeart(x * 0.9, -(y * 0.75 - 0.2)) {
-                // Z based on distance from edge (thicker in center)
-                let hx = x * 0.9, hy = -(y * 0.75 - 0.2)
-                let x2 = hx*hx, y2 = hy*hy, v = x2+y2-1
-                let distFromEdge = -(v*v*v - x2*hy*y2)
-                let maxThickness = sqrt(min(1, distFromEdge * 3))
-                let z = (rng(&seed) * 2 - 1) * maxThickness
-                pts.append(Point3D(x: x * 0.75, y: y * 0.75, z: z))
+            // Random y in heart range (-1.0 to 1.2)
+            let hy = rng(&seed) * 2.2 - 1.0
+            let width = heartWidth(at: hy)
+            guard width > 0.01 else { continue }
+            
+            if hasCleft(at: hy) {
+                // Two lobes: left lobe and right lobe
+                // Find the gap and lobe centers
+                var leftMax = 0.0, rightMin = 1.3
+                for xi in stride(from: 0.0, through: 1.3, by: 0.01) {
+                    if insideHeart(xi, hy) && xi > leftMax { leftMax = xi }
+                }
+                // Left lobe center is roughly at -width/2, right at +width/2
+                let lobeCenterX = (leftMax + 0.05) / 2
+                let lobeRadius = leftMax / 2
+                
+                // Pick left or right lobe
+                let side: Double = rng(&seed) < 0.5 ? -1 : 1
+                
+                // Random point in circular cross-section of lobe
+                let angle = rng(&seed) * 2 * .pi
+                let r = sqrt(rng(&seed)) * lobeRadius
+                let lx = side * lobeCenterX + cos(angle) * r
+                let lz = sin(angle) * r
+                
+                // Verify inside heart
+                if insideHeart(abs(lx), hy) {
+                    pts.append(Point3D(x: lx * 0.75, y: -hy * 0.75, z: lz * 0.7))
+                }
+            } else {
+                // Single cross-section: circle with radius = width
+                let angle = rng(&seed) * 2 * .pi
+                let r = sqrt(rng(&seed)) * width
+                let px = cos(angle) * r
+                let pz = sin(angle) * r
+                
+                // Verify inside heart (px is the x, hy is the y)
+                if insideHeart(abs(px), hy) {
+                    pts.append(Point3D(x: px * 0.75, y: -hy * 0.75, z: pz * 0.7))
+                }
             }
         }
         return pts
