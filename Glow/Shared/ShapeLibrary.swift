@@ -93,7 +93,7 @@ enum ShapeLibrary {
             let lEye = (x+0.30)*(x+0.30) + (y-eyeY)*(y-eyeY)
             let rEye = (x-0.30)*(x-0.30) + (y-eyeY)*(y-eyeY)
             // Keep nose region clear for face shape
-            let noseClr = x*x + (y+0.05)*(y+0.05)
+            _ = x*x + (y+0.05)*(y+0.05)  // reserved for future nose feature
             if lEye > eyeR && rEye > eyeR {
                 if variant == .devilHorns {
                     let lHorn = (x+0.45)*(x+0.45) + (y-0.75)*(y-0.75)
@@ -109,8 +109,7 @@ enum ShapeLibrary {
 
         // Devil horns
         if variant == .devilHorns {
-            let hornStart = pts.count - (faceShare - (pts.count - (pts.count - faceShare + faceShare)))
-            // Just add horn points directly
+            // Horn points added directly below
             var hornAdded = 0
             while hornAdded < extraShare {
                 let side: Double = hornAdded < extraShare/2 ? -1 : 1
@@ -228,7 +227,7 @@ enum ShapeLibrary {
         }
 
         // --- EXTRA FEATURES ---
-        let extraStart = pts.count
+        // extra features start at pts.count
         var extraCount = 0
         while extraCount < extraShare {
             switch variant {

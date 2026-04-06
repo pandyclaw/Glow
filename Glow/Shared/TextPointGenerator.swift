@@ -48,7 +48,6 @@ enum TextPointGenerator {
         let maxFontPt = CGFloat(canvasH) / CGFloat(lineCount) * 0.88
         let minFontPt: CGFloat = 20 * scale
 
-        var bestFontSize: CGFloat = minFontPt
         var lo: CGFloat = minFontPt, hi: CGFloat = maxFontPt
         let testAttrsForSize = { (sz: CGFloat) -> [NSAttributedString.Key: Any] in
             let f = CTFontCreateWithName("Helvetica-Bold" as CFString, sz, nil)
