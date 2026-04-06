@@ -30,7 +30,7 @@ public class AnimationRenderer {
 
     // MARK: - Render to URL
 
-    public func render(progress: @escaping (Double) -> Void) async throws -> URL {
+    public func render(progress: @Sendable @escaping (Double) -> Void) async throws -> URL {
         let tempDir = FileManager.default.temporaryDirectory
         let outputURL = tempDir.appendingPathComponent("glow_\(UUID().uuidString).mp4")
         try? FileManager.default.removeItem(at: outputURL)
@@ -156,23 +156,14 @@ public class AnimationRenderer {
                                        width: radius * 2, height: radius * 2))
         }
 
-        // Watermark
+        // Watermark: small translucent dot cluster in corner
         if config.showWatermark {
-            let attrs: [NSAttributedString.Key: Any] = [
-                .font: CGFont("Helvetica" as CFString)!,
-                .foregroundColor: CGColor(red: 1, green: 1, blue: 1, alpha: 0.15)
-            ]
-            let text = "Glow" as NSString
-            ctx.saveGState()
-            ctx.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-            ctx.setTextDrawingMode(.fill)
-            ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.15))
-            // Simple approach: position text at bottom-right
-            let fontSize: CGFloat = 12
-            ctx.setFont(CGFont("Helvetica" as CFString)!)
-            ctx.setFontSize(fontSize)
-            ctx.showText(at: CGPoint(x: w - 40, y: h - 10), text: "Glow")
-            ctx.restoreGState()
+            let wmAlpha: CGFloat = 0.12
+            ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: wmAlpha))
+            let bx = CGFloat(w) - 28, by = CGFloat(h) - 14
+            for i in 0..<4 {
+                ctx.fillEllipse(in: CGRect(x: bx + CGFloat(i) * 5, y: by, width: 3, height: 3))
+            }
         }
 
         return buffer
@@ -218,12 +209,4 @@ public class AnimationRenderer {
     }
 }
 
-extension CGContext {
-    func showText(at point: CGPoint, text: String) {
-        textPosition = point
-        let bytes = Array(text.utf8)
-        bytes.withUnsafeBufferPointer { buf in
-            showGlyphs(buf.baseAddress!.withMemoryRebound(to: CGGlyph.self, capacity: buf.count) { $0 }, count: buf.count)
-        }
-    }
-}
+

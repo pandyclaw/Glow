@@ -3,8 +3,9 @@ import SwiftUI
 // MARK: - GlowPaywallView
 // $2.99/month or $9.99/year, StoreKit 2
 
-struct GlowPaywallView: View {
-    let onPurchase: () -> Void
+public struct GlowPaywallView: View {
+    public let onPurchase: () -> Void
+    public init(onPurchase: @escaping () -> Void) { self.onPurchase = onPurchase }
     @Environment(\.dismiss) private var dismiss
     @StateObject private var store = StoreManager.shared
     @State private var selectedPlan: PlanOption = .monthly
@@ -17,7 +18,7 @@ struct GlowPaywallView: View {
         var productId: String { self == .monthly ? "com.glow.pro.monthly" : "com.glow.pro.yearly" }
     }
 
-    var body: some View {
+    public var body: some View {
         ZStack {
             LinearGradient(colors: [Color.black, Color(red:0.08,green:0.05,blue:0.12)],
                            startPoint: .top, endPoint: .bottom).ignoresSafeArea()

@@ -1,3 +1,4 @@
+import GlowShared
 import SwiftUI
 
 // MARK: - ExpandedCustomizerView
@@ -227,17 +228,26 @@ struct ExpandedCustomizerView: View {
         }
         vm.isRendering = true
         vm.renderProgress = 0
-        // Renderer call goes here (Phase 3)
-        // For now simulate render time
         Task {
-            for i in 1...20 {
-                try? await Task.sleep(nanoseconds: 100_000_000)
-                await MainActor.run { vm.renderProgress = Double(i) / 20.0 }
-            }
-            // TODO: call AnimationRenderer.render(emoji, settings) -> URL
-            await MainActor.run {
-                vm.isRendering = false
-                vm.incrementSendCount()
+            do {
+                let mapping = EmojiMapper.map(vm.selectedEmoji)
+                var config = AnimationRenderer.Config()
+                config.showWatermark = !vm.isPro
+                config.particleCount = vm.isPro ? 800 : 400
+                let renderer = AnimationRenderer(mapping: mapping, config: config)
+                let url = try await renderer.render { @Sendable progress in
+                    Task { @MainActor in vm.renderProgress = progress }
+                }
+                await MainActor.run {
+                    vm.isRendering = false
+                    vm.incrementSendCount()
+                    onSend(url)
+                }
+            } catch {
+                await MainActor.run {
+                    vm.isRendering = false
+                    print("Render failed: \(error)")
+                }
             }
         }
     }

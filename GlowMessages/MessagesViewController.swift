@@ -1,3 +1,4 @@
+import GlowShared
 import UIKit
 import Messages
 import SwiftUI

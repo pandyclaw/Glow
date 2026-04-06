@@ -2,15 +2,15 @@ import StoreKit
 import SwiftUI
 
 @MainActor
-class StoreManager: ObservableObject {
-    static let shared = StoreManager()
+public class StoreManager: ObservableObject {
+    public static let shared = StoreManager()
 
-    @Published var isPurchasing = false
-    @Published var products: [Product] = []
+    @Published public var isPurchasing = false
+    @Published public var products: [Product] = []
 
     private let productIds = ["com.glow.pro.monthly", "com.glow.pro.yearly"]
 
-    func loadProducts() async {
+    public func loadProducts() async {
         do {
             products = try await Product.products(for: productIds)
         } catch {
@@ -18,9 +18,12 @@ class StoreManager: ObservableObject {
         }
     }
 
-    func purchase(_ productId: String, onSuccess: @escaping () -> Void) async {
-        guard let product = products.first(where: { $0.id == productId })
-                ?? (try? await Product.products(for: [productId])).flatMap({ $0.first }) else {
+    public func purchase(_ productId: String, onSuccess: @escaping () -> Void) async {
+        var product = products.first(where: { $0.id == productId })
+        if product == nil {
+            product = try? await Product.products(for: [productId]).first
+        }
+        guard let product else {
             print("Product not found: \(productId)")
             return
         }
@@ -50,7 +53,7 @@ class StoreManager: ObservableObject {
         isPurchasing = false
     }
 
-    func restorePurchases(onSuccess: @escaping () -> Void) async {
+    public func restorePurchases(onSuccess: @escaping () -> Void) async {
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result {
                 if productIds.contains(transaction.productID) {
@@ -62,7 +65,7 @@ class StoreManager: ObservableObject {
         }
     }
 
-    func checkEntitlements() async -> Bool {
+    public func checkEntitlements() async -> Bool {
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result {
                 if productIds.contains(transaction.productID) && !transaction.isExpired {
@@ -74,7 +77,7 @@ class StoreManager: ObservableObject {
     }
 }
 
-extension Transaction {
+extension StoreKit.Transaction {
     var isExpired: Bool {
         guard let expiration = expirationDate else { return false }
         return expiration < Date()
