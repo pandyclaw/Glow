@@ -1,13 +1,6 @@
 {
   "images": [
     {
-      "filename": "icon-32x24@1x.png",
-      "size": "32x24",
-      "idiom": "universal",
-      "scale": "1x",
-      "platform": "ios"
-    },
-    {
       "filename": "icon-32x24@2x.png",
       "size": "32x24",
       "idiom": "universal",
@@ -51,36 +44,6 @@
       "size": "60x45",
       "idiom": "iphone",
       "scale": "3x"
-    },
-    {
-      "filename": "icon-ipad-29@1x.png",
-      "size": "29x29",
-      "idiom": "ipad",
-      "scale": "1x"
-    },
-    {
-      "filename": "icon-ipad-29@2x.png",
-      "size": "29x29",
-      "idiom": "ipad",
-      "scale": "2x"
-    },
-    {
-      "filename": "icon-67x50@1x.png",
-      "size": "67x50",
-      "idiom": "ipad",
-      "scale": "1x"
-    },
-    {
-      "filename": "icon-67x50@2x.png",
-      "size": "67x50",
-      "idiom": "ipad",
-      "scale": "2x"
-    },
-    {
-      "filename": "icon-74x55@2x.png",
-      "size": "74x55",
-      "idiom": "ipad",
-      "scale": "2x"
     }
   ],
   "info": {
