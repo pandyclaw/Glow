@@ -116,7 +116,7 @@ enum TextPointGenerator {
             let nz = (Double(seed & 0x3FF) / 1023.0 - 0.5) * 0.12
 
             // Scale to fit screen: x fills ~90% width, y fills based on line count
-            let yScale = lineCount <= 1 ? 0.45 : (lineCount == 2 ? 0.60 : 0.78)
+            let yScale = lineCount <= 1 ? 0.90 : (lineCount == 2 ? 0.85 : 0.78)
             pts.append(Point3D(x: (nx + jx) * 0.88, y: (ny + jy) * yScale, z: nz))
         }
         return pts
