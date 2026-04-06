@@ -211,11 +211,10 @@ struct AnimationView: View {
                     // Apply mode before first frame renders
                     engine.nameOnlyMode = settings.animationMode == .nameOnly
                     if settings.animationMode == .emojiMode {
-                        let mapping = EmojiMapper.map(settings.selectedEmoji)
-                        engine.setup(size: geo.size, colors: [mapping.palette.primary, mapping.palette.secondary, mapping.palette.accent], count: 1200)
-                        engine.overrideShape = mapping.shape
-                        engine.faceVariant = mapping.faceVariant
+                        engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 1200)
+                        engine.setEmojiSphere(emoji: settings.selectedEmoji, count: 1200)
                     } else {
+                        engine.clearEmojiSphere()
                         engine.overrideShape = nil
                         engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 1200)
                     }
@@ -241,11 +240,10 @@ struct AnimationView: View {
             .onChange(of: settings.animationMode) { _, newMode in
                 engine.nameOnlyMode = newMode == .nameOnly
                 if newMode == .emojiMode {
-                    let mapping = EmojiMapper.map(settings.selectedEmoji)
-                    engine.setup(size: engine.screenSize, colors: [mapping.palette.primary, mapping.palette.secondary, mapping.palette.accent], count: 1200)
-                    engine.overrideShape = mapping.shape
-                    engine.faceVariant = mapping.faceVariant
+                    engine.setup(size: engine.screenSize, colors: settings.theme.blobColors, count: 1200)
+                    engine.setEmojiSphere(emoji: settings.selectedEmoji, count: 1200)
                 } else {
+                    engine.clearEmojiSphere()
                     engine.overrideShape = nil
                     engine.setup(size: engine.screenSize, colors: settings.theme.blobColors, count: 1200)
                 }
@@ -253,10 +251,7 @@ struct AnimationView: View {
             }
             .onChange(of: settings.selectedEmoji) { _, newEmoji in
                 if settings.animationMode == .emojiMode {
-                    let mapping = EmojiMapper.map(newEmoji)
-                    engine.setup(size: engine.screenSize, colors: [mapping.palette.primary, mapping.palette.secondary, mapping.palette.accent], count: 1200)
-                    engine.overrideShape = mapping.shape
-                    engine.faceVariant = mapping.faceVariant
+                    engine.setEmojiSphere(emoji: newEmoji, count: 1200)
                     startTime = Date()
                 }
             }

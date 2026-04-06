@@ -29,6 +29,8 @@ class BlobEngine {
     var nameOnlyMode: Bool = false
     var overrideShape: GlowShape? = nil
     var faceVariant: ShapeLibrary.FaceVariant = .neutral
+    var emojiSpherePoints: [EmojiSphere.ColoredPoint] = []
+    var isEmojiSphereMode: Bool = false
     private var textTargetPoints: [CGPoint] = []
     private var zDepths: [Double] = []
     
@@ -57,6 +59,16 @@ class BlobEngine {
         }
     }
     
+    func setEmojiSphere(emoji: String, count: Int) {
+        isEmojiSphereMode = true
+        emojiSpherePoints = EmojiSphere.points(for: emoji, count: count)
+    }
+
+    func clearEmojiSphere() {
+        isEmojiSphereMode = false
+        emojiSpherePoints = []
+    }
+
     func setTextTargets(name: String, size: CGSize) {
         guard !name.isEmpty else { textTargetPoints = []; return }
         let pts = TextPointGenerator.points(for: name, count: count, screenSize: size)
@@ -125,6 +137,33 @@ class BlobEngine {
         var particles: [Particle] = []
         var heartGlow = 0.0
         var nameOp = 0.0, nameSc = 0.0
+
+        // Emoji sphere mode: use colored sphere points directly
+        if isEmojiSphereMode && !emojiSpherePoints.isEmpty {
+            let sphPts = emojiSpherePoints.prefix(count)
+            let shapeRadius = min(screenSize.width, screenSize.height) * 0.38
+            let cosA = cos(t * 0.5), sinA = sin(t * 0.5)  // slow Y-rotation
+            for sp in sphPts {
+                // Rotate around Y axis
+                let rx = sp.x * cosA - sp.z * sinA
+                let ry = sp.y
+                let rz = sp.x * sinA + sp.z * cosA
+                // Perspective
+                let fov = 800.0
+                let pScale = fov / (fov + rz * 100)
+                let sx = cx + CGFloat(rx) * shapeRadius * CGFloat(pScale)
+                let sy = cy + CGFloat(ry) * shapeRadius * CGFloat(pScale)
+                let depth = (rz + 1.5) / 3.0
+                let particleR = CGFloat(1.5 + depth * 2.5) * CGFloat(pScale)
+                let brightness = 0.5 + depth * 0.5
+                let col = Color(red: sp.r * brightness, green: sp.g * brightness, blue: sp.b * brightness)
+                particles.append(Particle(position: CGPoint(x: sx, y: sy), color: col,
+                                          radius: particleR, brightness: brightness))
+            }
+            return FrameData(particles: particles, phase: .holdingShape, showName: false,
+                             nameOpacity: 0, nameScale: 0, pulseWaves: [],
+                             pulseCenter: CGPoint(x: cx, y: cy), heartGlowOpacity: 0)
+        }
         
         switch phase {
         case .converging: heartGlow = Double(eio(prog)) * 0.35

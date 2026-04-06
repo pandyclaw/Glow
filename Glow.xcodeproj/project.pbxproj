@@ -13,6 +13,7 @@
 		1E2BCDC662AE39BEAB0C5CE1 /* Blob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1140D69D890C943DBE94AA70 /* Blob.swift */; };
 		212887BB20CFCCF9A8187358 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86E5AAD371BDF33B923FCFAD /* StoreManager.swift */; };
 		234ACEFC749BA1D799127C38 /* GlowShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8E51B45B48724DECA0E4CDE /* GlowShape.swift */; };
+		240CA3615178BD6EFDBE1F91 /* EmojiSphere.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7D0FAD7B86CE052E3EC7F7 /* EmojiSphere.swift */; };
 		35409D6417F4941721A93358 /* EmojiMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DFC06811452D117BE79E20B /* EmojiMapper.swift */; };
 		43011833D438BBA9A49F0843 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BF1A2B7E02F330EE0102990 /* Assets.xcassets */; };
 		4E7F7838A6BF7303ACD45D4F /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BF517D7451A9545250208F9E /* Preview Assets.xcassets */; };
@@ -28,6 +29,7 @@
 		83D4FF030A89F4A80130F28D /* GlowShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F399FD13E04984F372F312E /* GlowShape.swift */; };
 		8EDD67E24977EF89DAFA35C9 /* ShapeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73483B3D681D116463EE3D8B /* ShapeType.swift */; };
 		9C01D68BC79D2AC756584A66 /* TextPointGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1151132344D304157F07899 /* TextPointGenerator.swift */; };
+		A0F744E0A263FCA04E96FC52 /* EmojiSphere.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21C431BC62EEC697ADACAA75 /* EmojiSphere.swift */; };
 		B29C40E5AAFB8DBAABC33063 /* ColorTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8F56C88841CCF6C624CCE5 /* ColorTheme.swift */; };
 		B9C3F5AAE66BE5200D3542C9 /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = F28E57B9E4DDD4828BA52444 /* Configuration.storekit */; };
 		CA5ECDEF7C643EC73E7E8B51 /* TextPointGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E1B285BEA4ED5A54D45E7C /* TextPointGenerator.swift */; };
@@ -69,23 +71,25 @@
 
 /* Begin PBXFileReference section */
 		0115C66AE702A6442CD9A568 /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesViewController.swift; sourceTree = "<group>"; };
-		08B7F89BD145C9172FF0DDD3 /* GlowMessages.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GlowMessages.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		08B7F89BD145C9172FF0DDD3 /* GlowMessages.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GlowMessages.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		09720E9108FCC403BA03CE8D /* EmojiParticlePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiParticlePreview.swift; sourceTree = "<group>"; };
-		0C223564EEBED64C6AE29894 /* Glow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Glow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C223564EEBED64C6AE29894 /* Glow.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Glow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0CD2AE726A680A4162B5468A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1140D69D890C943DBE94AA70 /* Blob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blob.swift; sourceTree = "<group>"; };
 		19FF15A5394E9B159FBDB902 /* CompactEmojiGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactEmojiGrid.swift; sourceTree = "<group>"; };
 		1ECE7D688620347379941C28 /* ShapeLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeLibrary.swift; sourceTree = "<group>"; };
 		1F399FD13E04984F372F312E /* GlowShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowShape.swift; sourceTree = "<group>"; };
 		2114E3DC2F624DC83B477A01 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		21C431BC62EEC697ADACAA75 /* EmojiSphere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiSphere.swift; sourceTree = "<group>"; };
 		33B7DC989F5D8B167AD212F4 /* AnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationView.swift; sourceTree = "<group>"; };
-		33D8DA3E71BA09F7263BD2F5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		33D8DA3E71BA09F7263BD2F5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3BA5760C7EDF110DCB6B25B2 /* EmojiPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiPickerView.swift; sourceTree = "<group>"; };
 		3BF1A2B7E02F330EE0102990 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4B41B87E9E9F5DE26F2F41CC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		601A5A75F6BD8D088DE2DE9E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		601A5A75F6BD8D088DE2DE9E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		66ABD8875311BB2BB85B68EF /* BlobEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlobEngine.swift; sourceTree = "<group>"; };
 		69A09D6ADEF4B5F1821984AA /* GlowMessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowMessagesView.swift; sourceTree = "<group>"; };
+		6A7D0FAD7B86CE052E3EC7F7 /* EmojiSphere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiSphere.swift; sourceTree = "<group>"; };
 		73483B3D681D116463EE3D8B /* ShapeType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeType.swift; sourceTree = "<group>"; };
 		776CE9BBCAEAC60429FB2FB5 /* GlowSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowSettings.swift; sourceTree = "<group>"; };
 		7C5A513C90EAB619190D4CFD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -104,7 +108,7 @@
 		E8E51B45B48724DECA0E4CDE /* GlowShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowShape.swift; sourceTree = "<group>"; };
 		EE12224435F781CE7FCFED3D /* EmojiMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiMapper.swift; sourceTree = "<group>"; };
 		F1151132344D304157F07899 /* TextPointGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextPointGenerator.swift; sourceTree = "<group>"; };
-		F28E57B9E4DDD4828BA52444 /* Configuration.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Configuration.storekit; sourceTree = "<group>"; };
+		F28E57B9E4DDD4828BA52444 /* Configuration.storekit */ = {isa = PBXFileReference; path = Configuration.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -122,6 +126,7 @@
 			children = (
 				995D80C38BB3CF8810503FD7 /* AnimationRenderer.swift */,
 				EE12224435F781CE7FCFED3D /* EmojiMapper.swift */,
+				21C431BC62EEC697ADACAA75 /* EmojiSphere.swift */,
 				E8E51B45B48724DECA0E4CDE /* GlowShape.swift */,
 				1ECE7D688620347379941C28 /* ShapeLibrary.swift */,
 				F1151132344D304157F07899 /* TextPointGenerator.swift */,
@@ -195,6 +200,7 @@
 			children = (
 				A517BE33D07EAA9132196709 /* AnimationRenderer.swift */,
 				7DFC06811452D117BE79E20B /* EmojiMapper.swift */,
+				6A7D0FAD7B86CE052E3EC7F7 /* EmojiSphere.swift */,
 				C8EEF366885BCDB185491A79 /* GlowPaywallView.swift */,
 				1F399FD13E04984F372F312E /* GlowShape.swift */,
 				E42A1E51A03E642BF71BACCB /* ShapeLibrary.swift */,
@@ -279,7 +285,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 2640;
+				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					C423EF9ABE9893D0751669C6 = {
 						DevelopmentTeam = A6SGBT9MYX;
@@ -343,6 +349,7 @@
 				68CE76EA29381B358FC66FDA /* CompactEmojiGrid.swift in Sources */,
 				EEF6EF52CEF34873C092961F /* EmojiMapper.swift in Sources */,
 				CD221BB27F34B8067A9EB887 /* EmojiParticlePreview.swift in Sources */,
+				A0F744E0A263FCA04E96FC52 /* EmojiSphere.swift in Sources */,
 				773B5AD56A7E511E4BAF0F33 /* ExpandedCustomizerView.swift in Sources */,
 				D32A98B619D11301638DE698 /* GlowMessagesView.swift in Sources */,
 				234ACEFC749BA1D799127C38 /* GlowShape.swift in Sources */,
@@ -363,6 +370,7 @@
 				B29C40E5AAFB8DBAABC33063 /* ColorTheme.swift in Sources */,
 				35409D6417F4941721A93358 /* EmojiMapper.swift in Sources */,
 				CC4C525EAEC5F7F050CF5D4C /* EmojiPickerView.swift in Sources */,
+				240CA3615178BD6EFDBE1F91 /* EmojiSphere.swift in Sources */,
 				6506C14E7932B71E1959639F /* GlowApp.swift in Sources */,
 				0ACE8958EB4C6DC64A8CF926 /* GlowPaywallView.swift in Sources */,
 				EFAE26681E031DF2FB929B2A /* GlowSettings.swift in Sources */,
@@ -390,6 +398,7 @@
 		307CF9B4BA03F800E93AA340 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
@@ -444,7 +453,6 @@
 				DEVELOPMENT_TEAM = A6SGBT9MYX;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -458,7 +466,6 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
@@ -471,11 +478,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = GlowMessages/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pandyclaw.glow.messages;
 				SDKROOT = iphoneos;
@@ -487,6 +490,7 @@
 		9A430A30766519C286FF1469 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
@@ -541,7 +545,6 @@
 				DEVELOPMENT_TEAM = A6SGBT9MYX;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -562,7 +565,6 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.9;
@@ -575,11 +577,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = GlowMessages/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pandyclaw.glow.messages;
 				SDKROOT = iphoneos;
