@@ -24,6 +24,9 @@ struct AnimationView: View {
     @State private var startTime: Date? = nil
     @State private var touchPoint: CGPoint? = nil
     @State private var isSetup = false
+    @State private var showControls = true
+    @State private var controlsTask: Task<Void, Never>? = nil
+    @State private var isExporting = false
     
     var body: some View {
         GeometryReader { geo in
@@ -99,22 +102,106 @@ struct AnimationView: View {
                     }
                 }
                 VStack {
+                    // Top: name badge
                     HStack {
-                        Button { showSettings = true } label: {
-                            Image(systemName: "gearshape.fill").font(.system(size: 18, weight: .medium))
-                                .foregroundColor(.white.opacity(0.5)).frame(width: 40, height: 40)
-                                .background(Color.white.opacity(0.08), in: Circle())
+                        Spacer()
+                        if !settings.name.isEmpty {
+                            Text(settings.name)
+                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.4))
+                                .padding(.horizontal, 12).padding(.vertical, 5)
+                                .background(Capsule().fill(.white.opacity(0.06)))
                         }
                         Spacer()
-                    }.padding(.horizontal, 20).padding(.top, 12)
+                    }
+                    .padding(.top, 16)
+                    .opacity(showControls ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.3), value: showControls)
+
                     Spacer()
+
+                    // Bottom control bar
+                    HStack(spacing: 20) {
+                        // Settings
+                        controlButton(icon: "gearshape.fill") { showSettings = true }
+                        Spacer()
+                        // Replay
+                        controlButton(icon: "arrow.counterclockwise") {
+                            startTime = Date()
+                        }
+                        Spacer()
+                        // Share/Export
+                        if isExporting {
+                            ProgressView().tint(.white).scaleEffect(0.9)
+                                .frame(width: 40, height: 40)
+                                .background(Color.white.opacity(0.08), in: Circle())
+                        } else {
+                            controlButton(icon: "square.and.arrow.up") {
+                                exportAnimation()
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 32).padding(.bottom, 36)
+                    .padding(.vertical, 12)
+                    .background(.ultraThinMaterial.opacity(0.6), in: RoundedRectangle(cornerRadius: 24))
+                    .padding(.horizontal, 40).padding(.bottom, 16)
+                    .opacity(showControls ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.35), value: showControls)
                 }
             }
-            .onAppear { if !isSetup { engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 1200)
-                        engine.setTextTargets(name: settings.name, size: geo.size); startTime = Date(); isSetup = true } }
+            .onAppear {
+                if !isSetup {
+                    engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 1200)
+                        engine.setTextTargets(name: settings.name, size: geo.size)
+                    startTime = Date(); isSetup = true
+                }
+                // Auto-hide controls after 3s
+                controlsTask?.cancel()
+                controlsTask = Task {
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    await MainActor.run { withAnimation { showControls = false } }
+                }
+            }
+            .onChange(of: settings.name) { _, newName in
+                engine.setTextTargets(name: newName, size: engine.screenSize)
+            }
+            .onChange(of: settings.theme) { _, newTheme in
+                engine.setup(size: engine.screenSize, colors: newTheme.blobColors, count: 1200)
+                engine.setTextTargets(name: settings.name, size: engine.screenSize)
+                startTime = Date()
+            }
             .contentShape(Rectangle())
-            .onTapGesture { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
+            .onTapGesture {
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                showControls = true
+                controlsTask?.cancel()
+                controlsTask = Task {
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    await MainActor.run { withAnimation { showControls = false } }
+                }
+            }
             .gesture(DragGesture(minimumDistance: 0).onChanged { touchPoint = $0.location }.onEnded { _ in touchPoint = nil })
         }.ignoresSafeArea()
+    }
+
+    @ViewBuilder
+    private func controlButton(icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundColor(.white.opacity(0.7))
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(0.1), in: Circle())
+        }
+    }
+
+    private func exportAnimation() {
+        // Phase 4: wire to AnimationRenderer for real export
+        // For now show share sheet with placeholder
+        isExporting = true
+        Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            await MainActor.run { isExporting = false }
+        }
     }
 }

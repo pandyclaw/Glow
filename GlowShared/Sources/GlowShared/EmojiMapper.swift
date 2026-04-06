@@ -25,7 +25,7 @@ public struct EmojiMapping {
 
 public enum EmojiMapper {
     public static func map(_ emoji: String) -> EmojiMapping {
-        let cat = classify(emoji)
+        let cat = classifyFull(emoji)
         return EmojiMapping(emoji:emoji, category:cat, shape:shapeFor(cat),
                             palette:paletteFor(emoji,cat), animationHints:hintsFor(cat))
     }
@@ -98,6 +98,20 @@ public enum EmojiMapper {
         default:         return .default
         }
     }
+    // Handles full emoji sequences including ZWJ, skin tones, gender modifiers
+    private static func classifyFull(_ emoji: String) -> EmojiCategory {
+        // Strip skin tone modifiers (U+1F3FB-1F3FF) and variation selectors (U+FE0F)
+        let scalars = emoji.unicodeScalars.filter { v in
+            !(v.value >= 0x1F3FB && v.value <= 0x1F3FF) && v.value != 0xFE0F
+        }
+        // ZWJ sequences: check each component
+        for scalar in scalars {
+            let cat = classify(String(scalar))
+            if cat != .defaultShape { return cat }
+        }
+        return classify(emoji)
+    }
+
     private static func classify(_ emoji: String) -> EmojiCategory {
         guard let v = emoji.unicodeScalars.first?.value else { return .defaultShape }
         if yellowFaces.contains(v)                     { return .yellowFace }
