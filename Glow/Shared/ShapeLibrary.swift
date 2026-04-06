@@ -78,25 +78,31 @@ enum ShapeLibrary {
         let mouthShare = Int(Double(count) * 0.10)
         let extraShare = count - faceShare - eyeShare - mouthShare
 
-        // --- FACE SPHERE (with eye cavity cutouts) ---
+        // --- FACE: surface shell (front hemisphere only) ---
+        // Use sphere surface sampling so eyes/mouth are visible against the surface
         while pts.count < faceShare {
-            let x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
-            guard x*x+y*y+z*z <= 1 else { continue }
+            // Sample on sphere surface (not volume) using normal sampling
+            var x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
+            let r2 = x*x+y*y+z*z; guard r2 > 0.0001 else { continue }
+            let r = sqrt(r2)
+            x/=r; y/=r; z/=r  // normalize to surface
+            guard z > -0.2 else { continue }  // front hemisphere only
             // Eye cavity positions vary by variant
-            let eyeY: Double = variant == .pleading ? 0.10 : 0.18
-            let eyeR: Double = variant == .pleading ? 0.07 : (variant == .starEyes ? 0.06 : 0.04)
-            let lEye = (x+0.28)*(x+0.28) + (y-eyeY)*(y-eyeY)
-            let rEye = (x-0.28)*(x-0.28) + (y-eyeY)*(y-eyeY)
+            let eyeY: Double = variant == .pleading ? 0.18 : 0.22
+            let eyeR: Double = variant == .pleading ? 0.10 : (variant == .starEyes ? 0.08 : 0.06)
+            let lEye = (x+0.30)*(x+0.30) + (y-eyeY)*(y-eyeY)
+            let rEye = (x-0.30)*(x-0.30) + (y-eyeY)*(y-eyeY)
+            // Keep nose region clear for face shape
+            let noseClr = x*x + (y+0.05)*(y+0.05)
             if lEye > eyeR && rEye > eyeR {
-                // Devil horns: add bumps at top
                 if variant == .devilHorns {
                     let lHorn = (x+0.45)*(x+0.45) + (y-0.75)*(y-0.75)
                     let rHorn = (x-0.45)*(x-0.45) + (y-0.75)*(y-0.75)
-                    if lHorn > 0.025 && rHorn > 0.025 {
-                        pts.append(Point3D(x:x*0.88, y:y*0.9, z:z*0.82))
+                    if lHorn > 0.03 && rHorn > 0.03 {
+                        pts.append(Point3D(x:x*0.88, y:y*0.88, z:z*0.88))
                     }
                 } else {
-                    pts.append(Point3D(x:x*0.88, y:y*0.9, z:z*0.82))
+                    pts.append(Point3D(x:x*0.88, y:y*0.88, z:z*0.88))
                 }
             }
         }
@@ -321,24 +327,30 @@ enum ShapeLibrary {
     }
 
     static func animalBlob(count: Int) -> [Point3D] {
+        // Animal face: large round head + two round ears (like a cat/bear/dog face)
+        // Surface-based for clarity
         var pts: [Point3D] = []; var s = count+202
-        let bodyShare = Int(Double(count)*0.5)
-        let headShare = Int(Double(count)*0.35)
-        let earShare = count - bodyShare - headShare
-        while pts.count < bodyShare {
-            let x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
-            if x*x/1.4 + y*y/0.7 + z*z/1.1 <= 1 { pts.append(Point3D(x:x, y:y*0.6-0.2, z:z*0.9)) }
+        let headShare = Int(Double(count)*0.65)
+        let earShare = Int(Double(count)*0.35)
+
+        // Head: front hemisphere surface
+        while pts.count < headShare {
+            var x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
+            let r2=x*x+y*y+z*z; guard r2 > 0.0001 else { continue }
+            let r=sqrt(r2); x/=r; y/=r; z/=r
+            guard z > -0.1 else { continue }
+            pts.append(Point3D(x:x*0.85, y:y*0.85, z:z*0.85))
         }
-        let hStart = pts.count
-        while pts.count < hStart+headShare {
-            let x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
-            if x*x+y*y+z*z <= 1 { pts.append(Point3D(x:x*0.55, y:y*0.55+0.55, z:z*0.5)) }
-        }
+
+        // Two round ears on top
         let eStart = pts.count
-        while pts.count < eStart+earShare {
-            let side: Double = rng(&s) < 0.5 ? -1 : 1
-            let x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
-            if x*x+y*y+z*z <= 1 { pts.append(Point3D(x:side*(0.45+x*0.18), y:y*0.25+0.9, z:z*0.2)) }
+        while pts.count < eStart + earShare {
+            let side: Double = pts.count - eStart < earShare/2 ? -1 : 1
+            var x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
+            let r2=x*x+y*y+z*z; guard r2 > 0.0001 else { continue }
+            let r=sqrt(r2); x/=r; y/=r; z/=r
+            guard z > 0 else { continue }  // front only
+            pts.append(Point3D(x:x*0.28 + side*0.55, y:y*0.28 + 0.82, z:z*0.2))
         }
         return pts
     }
@@ -354,14 +366,45 @@ enum ShapeLibrary {
     }
 
     static func fire(count: Int) -> [Point3D] {
+        // Flame: multiple overlapping teardrop lobes, concentrated at base
+        // Main flame + two side wisps = recognizable fire shape
         var pts: [Point3D] = []; var s = count+404
-        while pts.count < count {
-            let x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
-            let yn = (y+1)/2; let radius = (1 - yn*yn) * 0.9
-            if x*x+z*z <= radius*radius {
-                let j = rng(&s)*0.1
-                pts.append(Point3D(x:(x+j)*0.8, y:y*0.9, z:(z+j)*0.8))
-            }
+        let mainShare = Int(Double(count)*0.6)
+        let leftShare = Int(Double(count)*0.2)
+        let rightShare = count - mainShare - leftShare
+
+        // Main flame lobe (tall center)
+        while pts.count < mainShare {
+            let t = rng(&s)  // 0=base, 1=tip
+            let maxR = (1 - t*t) * 0.55  // parabolic taper
+            let ang = rng(&s)*2*Double.pi
+            let r = sqrt(rng(&s)) * maxR
+            let x = cos(ang)*r; let z = sin(ang)*r*0.6
+            let y = t*1.8 - 0.9  // -0.9 to 0.9 (base bottom)
+            let jitter = (rng(&s)-0.5)*0.08*(1-t)
+            pts.append(Point3D(x:x+jitter, y:y, z:z))
+        }
+
+        // Left wisp
+        let lStart = pts.count
+        while pts.count < lStart + leftShare {
+            let t = rng(&s)
+            let maxR = (1 - t*t) * 0.28
+            let ang = rng(&s)*2*Double.pi
+            let r = sqrt(rng(&s)) * maxR
+            let y = t*1.2 - 0.7 + sin(t*3)*0.1
+            pts.append(Point3D(x: r*cos(ang)-0.35, y: y, z: r*sin(ang)*0.4))
+        }
+
+        // Right wisp
+        let rStart = pts.count
+        while pts.count < rStart + rightShare {
+            let t = rng(&s)
+            let maxR = (1 - t*t) * 0.28
+            let ang = rng(&s)*2*Double.pi
+            let r = sqrt(rng(&s)) * maxR
+            let y = t*1.1 - 0.65 + sin(t*2.5)*0.12
+            pts.append(Point3D(x: r*cos(ang)+0.38, y: y, z: r*sin(ang)*0.4))
         }
         return pts
     }

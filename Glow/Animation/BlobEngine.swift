@@ -100,12 +100,19 @@ class BlobEngine {
         }
         
 
-        // Override phase for Name-only mode
+        // Name-only mode: scatter → converge to letters → hold → repeat
         if nameOnlyMode && !textTargetPoints.isEmpty {
-            let loopLen = 7.0
+            let loopLen = 8.0  // 8s total loop
             let c = t.truncatingRemainder(dividingBy: loopLen)
-            phase = .nameReveal
-            prog = min(1.0, c / loopLen)
+            if c < 1.5 {
+                // Scatter phase — particles fly free
+                phase = .freeFloat
+                prog = c / 1.5
+            } else {
+                // Name reveal phase — converge and hold
+                phase = .nameReveal
+                prog = min(1.0, (c - 1.5) / 6.5)
+            }
         }
 
         // Use overrideShape (emoji mode) or default shape

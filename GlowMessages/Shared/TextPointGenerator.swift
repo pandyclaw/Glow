@@ -25,7 +25,7 @@ enum TextPointGenerator {
         // Determine canvas: square-ish, high resolution for clean edges
         let scale: CGFloat = 3.0  // render at 3x for clean edges
         let canvasW = Int(screenSize.width * scale)
-        let canvasH = Int(screenSize.height * 0.6 * scale)  // 60% of screen height
+        let canvasH = Int(screenSize.height * 0.55 * scale)  // 55% of screen height (letter zone)
 
         let colorSpace = CGColorSpaceCreateDeviceGray()
         guard let ctx = CGContext(
@@ -44,7 +44,7 @@ enum TextPointGenerator {
         guard lineCount > 0 else { return fallback(count: count) }
 
         // Dynamic font size: fills canvas, shrinks for more lines
-        let maxFontPt = CGFloat(canvasH) / CGFloat(lineCount) * 0.72
+        let maxFontPt = CGFloat(canvasH) / CGFloat(lineCount) * 0.82
         let minFontPt: CGFloat = 28 * scale
         let fontSize = max(minFontPt, min(maxFontPt, CGFloat(canvasW) / 8))
 
