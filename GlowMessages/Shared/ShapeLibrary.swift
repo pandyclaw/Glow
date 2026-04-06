@@ -88,7 +88,7 @@ enum ShapeLibrary {
             x/=r; y/=r; z/=r  // normalize to surface
             guard z > -0.2 else { continue }  // front hemisphere only
             // Eye cavity positions vary by variant
-            let eyeY: Double = variant == .pleading ? 0.18 : 0.22
+            let eyeY: Double = variant == .pleading ? -0.18 : -0.22  // negative = above center in screen coords
             let eyeR: Double = variant == .pleading ? 0.10 : (variant == .starEyes ? 0.08 : 0.06)
             let lEye = (x+0.30)*(x+0.30) + (y-eyeY)*(y-eyeY)
             let rEye = (x-0.30)*(x-0.30) + (y-eyeY)*(y-eyeY)
@@ -115,7 +115,7 @@ enum ShapeLibrary {
                 let side: Double = hornAdded < extraShare/2 ? -1 : 1
                 let x = rng(&s)*2-1; let y = rng(&s)*2-1; let z = rng(&s)*2-1
                 if x*x+y*y+z*z <= 1 {
-                    pts.append(Point3D(x: x*0.12 + side*0.45, y: y*0.12 + 0.78, z: z*0.1 + 0.4))
+                    pts.append(Point3D(x: x*0.12 + side*0.45, y: -0.78 + y*0.12, z: z*0.1 + 0.4))
                     hornAdded += 1
                 }
             }
@@ -126,7 +126,7 @@ enum ShapeLibrary {
         while pts.count < eyeStart + eyeShare {
             let side: Double = pts.count - eyeStart < eyeShare/2 ? -1 : 1
             let eyeX = side * 0.28
-            let eyeY: Double = variant == .pleading ? 0.10 : 0.18
+            let eyeY: Double = variant == .pleading ? -0.10 : -0.18  // screen y: negative = above
 
             switch variant {
             case .heartEyes:
@@ -193,26 +193,23 @@ enum ShapeLibrary {
         while pts.count < mouthStart + mouthShare {
             switch variant {
             case .laughingCry, .crying:
-                // Open mouth (bigger arc)
                 let t = rng(&s) * Double.pi * 1.4 + Double.pi * (-0.2)
                 let mx = cos(t) * 0.35
-                let my = -0.28 - sin(t) * 0.18
+                let my = 0.28 + sin(t) * 0.18  // positive y = below center
                 let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.75
                 pts.append(Point3D(x:mx, y:my, z:mz))
 
             case .angry:
-                // Flat or slight frown
                 let t = rng(&s) * Double.pi * 0.8 + Double.pi * 0.1
                 let mx = cos(t) * 0.28
-                let my = -0.18 + sin(t) * 0.06  // upward = frown
+                let my = 0.18 - sin(t) * 0.06  // frown = curves up toward center
                 let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.78
                 pts.append(Point3D(x:mx, y:my, z:mz))
 
             case .winkKiss:
-                // Small kiss pout on one side
                 let t = rng(&s) * Double.pi * 0.5 + Double.pi * 0.25
-                let mx = cos(t) * 0.15 + 0.25  // right side
-                let my = -0.22
+                let mx = cos(t) * 0.15 + 0.25
+                let my = 0.22  // below center
                 let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.78
                 pts.append(Point3D(x:mx, y:my, z:mz))
 
@@ -220,7 +217,7 @@ enum ShapeLibrary {
                 // Standard smile arc
                 let t = rng(&s) * Double.pi * 0.9 + Double.pi * 0.05
                 let mx = cos(t) * 0.35
-                let my = -0.18 - sin(t) * 0.14
+                let my = 0.18 + sin(t) * 0.14  // positive y = below center = smile
                 let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.80
                 pts.append(Point3D(x:mx, y:my, z:mz))
             }
@@ -232,17 +229,15 @@ enum ShapeLibrary {
         while extraCount < extraShare {
             switch variant {
             case .laughingCry, .crying:
-                // Tears: vertical streaks below eyes
                 let side: Double = extraCount < extraShare/2 ? -1 : 1
                 let tx = side * (0.25 + (rng(&s)-0.5)*0.06)
-                let ty = rng(&s) * (-0.35) + 0.05  // falling down
+                let ty = rng(&s) * 0.35 + 0.05  // positive y = falling down in screen
                 let tz = sqrt(max(0, 1 - tx*tx - ty*ty)) * 0.82
                 pts.append(Point3D(x:tx, y:ty, z:tz))
 
             case .angry:
-                // Steam puffs above head
                 let sx = (rng(&s)*2-1)*0.3
-                let sy = 0.85 + rng(&s)*0.25
+                let sy = -0.85 - rng(&s)*0.25  // negative y = above in screen
                 let sz = (rng(&s)*2-1)*0.2
                 pts.append(Point3D(x:sx, y:sy, z:sz))
 
@@ -368,7 +363,7 @@ enum ShapeLibrary {
             let r2=x*x+y*y+z*z; guard r2 > 0.0001 else { continue }
             let r=sqrt(r2); x/=r; y/=r; z/=r
             guard z > 0 else { continue }  // front only
-            pts.append(Point3D(x:x*0.28 + side*0.55, y:y*0.28 + 0.82, z:z*0.2))
+            pts.append(Point3D(x:x*0.28 + side*0.55, y:-0.82 + y*0.28, z:z*0.2))
         }
         return pts
     }

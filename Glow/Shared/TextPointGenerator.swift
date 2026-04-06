@@ -45,7 +45,7 @@ enum TextPointGenerator {
 
         // Dynamic font size: size to fill canvas width for the longest line
         // Binary search for best font size that fits the canvas
-        let maxFontPt = CGFloat(canvasH) / CGFloat(lineCount) * 0.88
+        let maxFontPt = CGFloat(canvasH) / CGFloat(lineCount) * 0.72  // cap height per line
         let minFontPt: CGFloat = 20 * scale
 
         var lo: CGFloat = minFontPt, hi: CGFloat = maxFontPt
@@ -121,7 +121,7 @@ enum TextPointGenerator {
 
             // Normalize: x → -1...1, y → -1...1 (flipped, centered)
             let nx = (Double(px) / Double(canvasW)) * 2.0 - 1.0
-            let ny = -((Double(py) / Double(canvasH)) * 2.0 - 1.0)
+            let ny = (Double(py) / Double(canvasH)) * 2.0 - 1.0  // screen y: top=-1, bottom=+1
 
             // Very small jitter to avoid grid artifacts
             seed = (seed &* 1103515245 &+ 12345) & 0x7fffffff

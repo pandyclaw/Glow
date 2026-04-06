@@ -66,7 +66,7 @@ class BlobEngine {
         let xHalf = size.width * 0.5
         let yHalf = size.height * 0.5
         textTargetPoints = pts.map { p in
-            CGPoint(x: cx + CGFloat(p.x) * xHalf, y: cy - CGFloat(p.y) * yHalf)
+            CGPoint(x: cx + CGFloat(p.x) * xHalf, y: cy + CGFloat(p.y) * yHalf)
         }
     }
 
@@ -153,7 +153,7 @@ class BlobEngine {
             let fp = CGPoint(x: freeX, y: freeY)
             
             let p3 = pts3D[i]
-            let tp = CGPoint(x: cx + CGFloat(p3.x) * shapeScale, y: cy - CGFloat(p3.y) * shapeScale)  // y flipped: 3D+ = up
+            let tp = CGPoint(x: cx + CGFloat(p3.x) * shapeScale, y: cy + CGFloat(p3.y) * shapeScale)
             let pz = p3.z  // native 3D z from shape
             
             var pos: CGPoint
@@ -187,7 +187,7 @@ class BlobEngine {
                 let dx = tp.x - cx, dy = tp.y - cy
                 
                 // 3D target position (blended)
-                let px3 = Double(dx), py3 = Double(dy)
+                let px3 = Double(dx)
                 let pz3 = pz * Double(thickness)  // use shape's native z
                 let cosY = cos(rotY), sinY = sin(rotY)
                 let rx = px3 * cosY + pz3 * sinY
@@ -242,7 +242,8 @@ class BlobEngine {
                 let rotY = t * 1.2
                 let dx = tp.x-cx, dy = tp.y-cy
                 let thickness: CGFloat = 55
-                let px3 = Double(dx), py3 = Double(dy)
+                let px3 = Double(dx)
+                let py3 = Double(dy)
                 let pz3 = pz * Double(thickness)  // use shape's native z
                 let cosY = cos(rotY), sinY = sin(rotY)
                 let rx = px3 * cosY + pz3 * sinY
@@ -253,7 +254,6 @@ class BlobEngine {
                 // Push outward from center
                 let sx = cx + CGFloat(rx * perspScale)
                 let sy = cy + CGFloat(ry * perspScale)
-                let pdx = sx - cx, pdy = sy - cy
                 let pulseBeat = 1.0 + sin(t * 4 * .pi) * 0.05
                 let bsx = cx + (sx - cx) * CGFloat(pulseBeat)
                 let bsy = cy + (sy - cy) * CGFloat(pulseBeat)
@@ -327,18 +327,14 @@ class BlobEngine {
         // Pulse waves tied to heartbeat — each contraction emits a wave
         // Beat frequency: 2Hz (sin(t * 4π)), waves during hold AND pulse phases
         var waves:[(scale:Double,opacity:Double)]=[]
-        let beatFreq = 4.0 * .pi  // 2 beats per second
-        if phase == .holdingShape || phase == .pulse {
+                if phase == .holdingShape || phase == .pulse {
             // Calculate elapsed time since hold started
-            let holdStart = ff + conv
             let elapsed: Double
             if phase == .holdingShape {
                 elapsed = prog * hold
             } else {
                 elapsed = hold + prog * pDur
             }
-            let totalDur = hold + pDur
-            
             // Each beat at t = n * 0.5s emits a wave
             let beatInterval = 0.5  // 2Hz
             let numBeats = Int(elapsed / beatInterval)
