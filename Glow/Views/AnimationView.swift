@@ -1,4 +1,3 @@
-import GlowShared
 import SwiftUI
 
 struct HeartShape: Shape {

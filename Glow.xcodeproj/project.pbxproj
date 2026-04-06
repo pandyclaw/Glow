@@ -7,12 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A64B95349A1C0EA2B88D04A /* AnimationRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A517BE33D07EAA9132196709 /* AnimationRenderer.swift */; };
+		0ACE8958EB4C6DC64A8CF926 /* GlowPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8EEF366885BCDB185491A79 /* GlowPaywallView.swift */; };
 		15B87F41B7FF355B430A6C5B /* AnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33B7DC989F5D8B167AD212F4 /* AnimationView.swift */; };
 		1E2BCDC662AE39BEAB0C5CE1 /* Blob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1140D69D890C943DBE94AA70 /* Blob.swift */; };
-		2326CC9E5136EC041FD882F5 /* GlowShared in Frameworks */ = {isa = PBXBuildFile; productRef = 5F80C4A27EF4E049035F3EA3 /* GlowShared */; };
-		2F6649C5D6A8A1050313121B /* GlowShared in Frameworks */ = {isa = PBXBuildFile; productRef = A0FFC1E2EFBF64C81720C732 /* GlowShared */; };
+		212887BB20CFCCF9A8187358 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86E5AAD371BDF33B923FCFAD /* StoreManager.swift */; };
+		234ACEFC749BA1D799127C38 /* GlowShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8E51B45B48724DECA0E4CDE /* GlowShape.swift */; };
+		35409D6417F4941721A93358 /* EmojiMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DFC06811452D117BE79E20B /* EmojiMapper.swift */; };
 		43011833D438BBA9A49F0843 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BF1A2B7E02F330EE0102990 /* Assets.xcassets */; };
 		4E7F7838A6BF7303ACD45D4F /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BF517D7451A9545250208F9E /* Preview Assets.xcassets */; };
+		5346E4A7E911ABC17BF1CC75 /* AnimationRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 995D80C38BB3CF8810503FD7 /* AnimationRenderer.swift */; };
+		64B08D100FD223CACF9F39EF /* GlowPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606763EC46D639C8C739E911 /* GlowPaywallView.swift */; };
 		6506C14E7932B71E1959639F /* GlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF3CFA9B54DCDD325C84B6F /* GlowApp.swift */; };
 		6782FC8F1EA1B787DE9D8CF2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 601A5A75F6BD8D088DE2DE9E /* PrivacyInfo.xcprivacy */; };
 		6815DF065B071B0F8F5DED91 /* BlobEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66ABD8875311BB2BB85B68EF /* BlobEngine.swift */; };
@@ -20,15 +25,22 @@
 		68CE76EA29381B358FC66FDA /* CompactEmojiGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FF15A5394E9B159FBDB902 /* CompactEmojiGrid.swift */; };
 		74035F54360C787369591B67 /* GlowMessages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 08B7F89BD145C9172FF0DDD3 /* GlowMessages.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		773B5AD56A7E511E4BAF0F33 /* ExpandedCustomizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8780A80E4BA5390EE91053E0 /* ExpandedCustomizerView.swift */; };
+		83D4FF030A89F4A80130F28D /* GlowShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F399FD13E04984F372F312E /* GlowShape.swift */; };
 		8EDD67E24977EF89DAFA35C9 /* ShapeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73483B3D681D116463EE3D8B /* ShapeType.swift */; };
+		9C01D68BC79D2AC756584A66 /* TextPointGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1151132344D304157F07899 /* TextPointGenerator.swift */; };
 		B29C40E5AAFB8DBAABC33063 /* ColorTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8F56C88841CCF6C624CCE5 /* ColorTheme.swift */; };
 		B9C3F5AAE66BE5200D3542C9 /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = F28E57B9E4DDD4828BA52444 /* Configuration.storekit */; };
+		C8371663F0E4240842144A37 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F24F0E7FB2F56C38E145E54 /* StoreManager.swift */; };
+		CA5ECDEF7C643EC73E7E8B51 /* TextPointGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E1B285BEA4ED5A54D45E7C /* TextPointGenerator.swift */; };
 		CC4C525EAEC5F7F050CF5D4C /* EmojiPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA5760C7EDF110DCB6B25B2 /* EmojiPickerView.swift */; };
 		CD221BB27F34B8067A9EB887 /* EmojiParticlePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09720E9108FCC403BA03CE8D /* EmojiParticlePreview.swift */; };
 		D32A98B619D11301638DE698 /* GlowMessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69A09D6ADEF4B5F1821984AA /* GlowMessagesView.swift */; };
 		E27DF9591685ED151216C00F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 33D8DA3E71BA09F7263BD2F5 /* PrivacyInfo.xcprivacy */; };
+		EEF6EF52CEF34873C092961F /* EmojiMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE12224435F781CE7FCFED3D /* EmojiMapper.swift */; };
+		EF65D03A4B7B9618E34E619E /* ShapeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECE7D688620347379941C28 /* ShapeLibrary.swift */; };
 		EFAE26681E031DF2FB929B2A /* GlowSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776CE9BBCAEAC60429FB2FB5 /* GlowSettings.swift */; };
 		F179A5199E0DF2901DE4CC27 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD2AE726A680A4162B5468A /* SettingsView.swift */; };
+		F19442FA03884E93FEB52700 /* ShapeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E42A1E51A03E642BF71BACCB /* ShapeLibrary.swift */; };
 		F57AD5EBACB6829B61D8F9FE /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0115C66AE702A6442CD9A568 /* MessagesViewController.swift */; };
 /* End PBXBuildFile section */
 
@@ -64,44 +76,38 @@
 		0CD2AE726A680A4162B5468A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1140D69D890C943DBE94AA70 /* Blob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blob.swift; sourceTree = "<group>"; };
 		19FF15A5394E9B159FBDB902 /* CompactEmojiGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactEmojiGrid.swift; sourceTree = "<group>"; };
+		1ECE7D688620347379941C28 /* ShapeLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeLibrary.swift; sourceTree = "<group>"; };
+		1F399FD13E04984F372F312E /* GlowShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowShape.swift; sourceTree = "<group>"; };
 		2114E3DC2F624DC83B477A01 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		33B7DC989F5D8B167AD212F4 /* AnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationView.swift; sourceTree = "<group>"; };
 		33D8DA3E71BA09F7263BD2F5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3BA5760C7EDF110DCB6B25B2 /* EmojiPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiPickerView.swift; sourceTree = "<group>"; };
 		3BF1A2B7E02F330EE0102990 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4B41B87E9E9F5DE26F2F41CC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		5029101C222E7EB6D53B0609 /* GlowShared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GlowShared; path = GlowShared; sourceTree = SOURCE_ROOT; };
 		601A5A75F6BD8D088DE2DE9E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		606763EC46D639C8C739E911 /* GlowPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowPaywallView.swift; sourceTree = "<group>"; };
 		66ABD8875311BB2BB85B68EF /* BlobEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlobEngine.swift; sourceTree = "<group>"; };
 		69A09D6ADEF4B5F1821984AA /* GlowMessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowMessagesView.swift; sourceTree = "<group>"; };
+		6F24F0E7FB2F56C38E145E54 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
 		73483B3D681D116463EE3D8B /* ShapeType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeType.swift; sourceTree = "<group>"; };
 		776CE9BBCAEAC60429FB2FB5 /* GlowSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowSettings.swift; sourceTree = "<group>"; };
 		7C5A513C90EAB619190D4CFD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7DFC06811452D117BE79E20B /* EmojiMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiMapper.swift; sourceTree = "<group>"; };
+		86E5AAD371BDF33B923FCFAD /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
 		8780A80E4BA5390EE91053E0 /* ExpandedCustomizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandedCustomizerView.swift; sourceTree = "<group>"; };
 		8AF3CFA9B54DCDD325C84B6F /* GlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowApp.swift; sourceTree = "<group>"; };
+		995D80C38BB3CF8810503FD7 /* AnimationRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationRenderer.swift; sourceTree = "<group>"; };
+		A517BE33D07EAA9132196709 /* AnimationRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationRenderer.swift; sourceTree = "<group>"; };
 		BF517D7451A9545250208F9E /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		C8EEF366885BCDB185491A79 /* GlowPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowPaywallView.swift; sourceTree = "<group>"; };
 		CB8F56C88841CCF6C624CCE5 /* ColorTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorTheme.swift; sourceTree = "<group>"; };
+		E0E1B285BEA4ED5A54D45E7C /* TextPointGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextPointGenerator.swift; sourceTree = "<group>"; };
+		E42A1E51A03E642BF71BACCB /* ShapeLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeLibrary.swift; sourceTree = "<group>"; };
+		E8E51B45B48724DECA0E4CDE /* GlowShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowShape.swift; sourceTree = "<group>"; };
+		EE12224435F781CE7FCFED3D /* EmojiMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiMapper.swift; sourceTree = "<group>"; };
+		F1151132344D304157F07899 /* TextPointGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextPointGenerator.swift; sourceTree = "<group>"; };
 		F28E57B9E4DDD4828BA52444 /* Configuration.storekit */ = {isa = PBXFileReference; path = Configuration.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		2C20CE1098F875F5037A3E71 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2F6649C5D6A8A1050313121B /* GlowShared in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		E0404C3AB7EAC3FED7BF368E /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2326CC9E5136EC041FD882F5 /* GlowShared in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		22ACFACD65162B993AC2AB26 /* Animation */ = {
@@ -111,6 +117,20 @@
 				66ABD8875311BB2BB85B68EF /* BlobEngine.swift */,
 			);
 			path = Animation;
+			sourceTree = "<group>";
+		};
+		54DBF2D5A668B85AAE3F68EE /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				995D80C38BB3CF8810503FD7 /* AnimationRenderer.swift */,
+				EE12224435F781CE7FCFED3D /* EmojiMapper.swift */,
+				606763EC46D639C8C739E911 /* GlowPaywallView.swift */,
+				E8E51B45B48724DECA0E4CDE /* GlowShape.swift */,
+				1ECE7D688620347379941C28 /* ShapeLibrary.swift */,
+				6F24F0E7FB2F56C38E145E54 /* StoreManager.swift */,
+				F1151132344D304157F07899 /* TextPointGenerator.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		5C167A7F540CA14AD2097A4E /* Glow */ = {
@@ -125,6 +145,7 @@
 				B78010CDB44C954A26FE1E5E /* Emoji */,
 				8C4F8EEE677A4E87A6D214C3 /* Models */,
 				8B65B221459C4031ADED6C79 /* Preview Content */,
+				927CBDCA564BB7D2E5F40882 /* Shared */,
 				9D3DAA4BCDF37FF1466FEDF1 /* Views */,
 			);
 			path = Glow;
@@ -140,6 +161,7 @@
 				7C5A513C90EAB619190D4CFD /* Info.plist */,
 				0115C66AE702A6442CD9A568 /* MessagesViewController.swift */,
 				33D8DA3E71BA09F7263BD2F5 /* PrivacyInfo.xcprivacy */,
+				54DBF2D5A668B85AAE3F68EE /* Shared */,
 			);
 			path = GlowMessages;
 			sourceTree = "<group>";
@@ -149,7 +171,6 @@
 			children = (
 				5C167A7F540CA14AD2097A4E /* Glow */,
 				70F5297F4DBCF7F98CEAC09B /* GlowMessages */,
-				E7BFA8FAE049119AD5615C0D /* Packages */,
 				FB0DC75D1965ABA500F4F076 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -172,6 +193,20 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		927CBDCA564BB7D2E5F40882 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A517BE33D07EAA9132196709 /* AnimationRenderer.swift */,
+				7DFC06811452D117BE79E20B /* EmojiMapper.swift */,
+				C8EEF366885BCDB185491A79 /* GlowPaywallView.swift */,
+				1F399FD13E04984F372F312E /* GlowShape.swift */,
+				E42A1E51A03E642BF71BACCB /* ShapeLibrary.swift */,
+				86E5AAD371BDF33B923FCFAD /* StoreManager.swift */,
+				E0E1B285BEA4ED5A54D45E7C /* TextPointGenerator.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		9D3DAA4BCDF37FF1466FEDF1 /* Views */ = {
 			isa = PBXGroup;
 			children = (
@@ -188,14 +223,6 @@
 				3BA5760C7EDF110DCB6B25B2 /* EmojiPickerView.swift */,
 			);
 			path = Emoji;
-			sourceTree = "<group>";
-		};
-		E7BFA8FAE049119AD5615C0D /* Packages */ = {
-			isa = PBXGroup;
-			children = (
-				5029101C222E7EB6D53B0609 /* GlowShared */,
-			);
-			name = Packages;
 			sourceTree = "<group>";
 		};
 		FB0DC75D1965ABA500F4F076 /* Products */ = {
@@ -216,7 +243,6 @@
 			buildPhases = (
 				125E6553C5E064B8C7FB3E0A /* Sources */,
 				A2DF998B93F5B11A3EB79EEB /* Resources */,
-				E0404C3AB7EAC3FED7BF368E /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -224,7 +250,6 @@
 			);
 			name = GlowMessages;
 			packageProductDependencies = (
-				5F80C4A27EF4E049035F3EA3 /* GlowShared */,
 			);
 			productName = GlowMessages;
 			productReference = 08B7F89BD145C9172FF0DDD3 /* GlowMessages.appex */;
@@ -236,7 +261,6 @@
 			buildPhases = (
 				C1B31A4C65D364170CD10953 /* Sources */,
 				B334C7833323C73D058715E9 /* Resources */,
-				2C20CE1098F875F5037A3E71 /* Frameworks */,
 				372710D612E2AFA03386E8BA /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -246,7 +270,6 @@
 			);
 			name = Glow;
 			packageProductDependencies = (
-				A0FFC1E2EFBF64C81720C732 /* GlowShared */,
 			);
 			productName = Glow;
 			productReference = 0C223564EEBED64C6AE29894 /* Glow.app */;
@@ -280,9 +303,6 @@
 			);
 			mainGroup = 7EFAA7FE354AD4D5F1AADD96;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				1C30A9FBC603AA5148EB0ED2 /* XCLocalSwiftPackageReference "GlowShared" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = FB0DC75D1965ABA500F4F076 /* Products */;
 			projectDirPath = "";
@@ -321,11 +341,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5346E4A7E911ABC17BF1CC75 /* AnimationRenderer.swift in Sources */,
 				68CE76EA29381B358FC66FDA /* CompactEmojiGrid.swift in Sources */,
+				EEF6EF52CEF34873C092961F /* EmojiMapper.swift in Sources */,
 				CD221BB27F34B8067A9EB887 /* EmojiParticlePreview.swift in Sources */,
 				773B5AD56A7E511E4BAF0F33 /* ExpandedCustomizerView.swift in Sources */,
 				D32A98B619D11301638DE698 /* GlowMessagesView.swift in Sources */,
+				64B08D100FD223CACF9F39EF /* GlowPaywallView.swift in Sources */,
+				234ACEFC749BA1D799127C38 /* GlowShape.swift in Sources */,
 				F57AD5EBACB6829B61D8F9FE /* MessagesViewController.swift in Sources */,
+				EF65D03A4B7B9618E34E619E /* ShapeLibrary.swift in Sources */,
+				C8371663F0E4240842144A37 /* StoreManager.swift in Sources */,
+				9C01D68BC79D2AC756584A66 /* TextPointGenerator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -333,15 +360,22 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A64B95349A1C0EA2B88D04A /* AnimationRenderer.swift in Sources */,
 				15B87F41B7FF355B430A6C5B /* AnimationView.swift in Sources */,
 				1E2BCDC662AE39BEAB0C5CE1 /* Blob.swift in Sources */,
 				6815DF065B071B0F8F5DED91 /* BlobEngine.swift in Sources */,
 				B29C40E5AAFB8DBAABC33063 /* ColorTheme.swift in Sources */,
+				35409D6417F4941721A93358 /* EmojiMapper.swift in Sources */,
 				CC4C525EAEC5F7F050CF5D4C /* EmojiPickerView.swift in Sources */,
 				6506C14E7932B71E1959639F /* GlowApp.swift in Sources */,
+				0ACE8958EB4C6DC64A8CF926 /* GlowPaywallView.swift in Sources */,
 				EFAE26681E031DF2FB929B2A /* GlowSettings.swift in Sources */,
+				83D4FF030A89F4A80130F28D /* GlowShape.swift in Sources */,
 				F179A5199E0DF2901DE4CC27 /* SettingsView.swift in Sources */,
+				F19442FA03884E93FEB52700 /* ShapeLibrary.swift in Sources */,
 				8EDD67E24977EF89DAFA35C9 /* ShapeType.swift in Sources */,
+				212887BB20CFCCF9A8187358 /* StoreManager.swift in Sources */,
+				CA5ECDEF7C643EC73E7E8B51 /* TextPointGenerator.swift in Sources */,
 				681B39AEDB1F911C4BA9FD71 /* WelcomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -579,24 +613,6 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCLocalSwiftPackageReference section */
-		1C30A9FBC603AA5148EB0ED2 /* XCLocalSwiftPackageReference "GlowShared" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = GlowShared;
-		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		5F80C4A27EF4E049035F3EA3 /* GlowShared */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = GlowShared;
-		};
-		A0FFC1E2EFBF64C81720C732 /* GlowShared */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = GlowShared;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = FF36CFF24B7452B3462358E4 /* Project object */;
 }

@@ -1,5 +1,4 @@
 import SwiftUI
-import GlowShared
 
 // MARK: - EmojiParticlePreview
 // Live 2D particle preview of the 3D emoji animation

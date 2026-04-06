@@ -6,10 +6,6 @@ options:
   xcodeVersion: "26.0"
   generateEmptyDirectories: true
 
-packages:
-  GlowShared:
-    path: GlowShared
-
 settings:
   base:
     SWIFT_VERSION: "5.9"
@@ -23,8 +19,6 @@ targets:
     sources:
       - path: Glow
     dependencies:
-      - package: GlowShared
-        product: GlowShared
       - target: GlowMessages
         embed: true
         codeSign: true
@@ -42,9 +36,7 @@ targets:
     platform: iOS
     sources:
       - path: GlowMessages
-    dependencies:
-      - package: GlowShared
-        product: GlowShared
+    dependencies: []
     settings:
       base:
         INFOPLIST_FILE: GlowMessages/Info.plist

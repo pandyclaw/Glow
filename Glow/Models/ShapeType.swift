@@ -1,11 +1,5 @@
 import SwiftUI
 
-struct Point3D {
-    var x: Double
-    var y: Double  
-    var z: Double
-}
-
 enum ShapeType: String, CaseIterable, Identifiable, Codable {
     case heart, circle, star, diamond, infinity
     var id: String { rawValue }
