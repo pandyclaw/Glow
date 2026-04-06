@@ -82,7 +82,7 @@ struct WelcomeView: View {
                             .foregroundStyle(.white.opacity(0.25)).padding(.horizontal, 20)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 10) {
-                                ForEach(ColorTheme.allCases) { theme in
+                                    ForEach(ColorTheme.allCases) { theme in
                                     Button { withAnimation(.spring(duration: 0.3)) { settings.theme = theme } } label: {
                                         VStack(spacing: 5) {
                                             Circle()
@@ -98,8 +98,9 @@ struct WelcomeView: View {
                                         }
                                     }.buttonStyle(.plain)
                                 }
-                            }.padding(.horizontal, 20)
+                            }
                         }
+                        .contentMargins(.horizontal, 20, for: .scrollContent)
                     }
                     .opacity(appeared ? 1 : 0)
                     .animation(.easeOut(duration: 0.7).delay(0.2), value: appeared)
@@ -127,8 +128,9 @@ struct WelcomeView: View {
                                         }
                                     }.buttonStyle(.plain)
                                 }
-                            }.padding(.horizontal, 20)
+                            }
                         }
+                        .contentMargins(.horizontal, 20, for: .scrollContent)
                     }
                     .opacity(appeared ? 1 : 0)
                     .animation(.easeOut(duration: 0.7).delay(0.3), value: appeared)

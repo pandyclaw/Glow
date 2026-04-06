@@ -39,6 +39,7 @@ targets:
         excludes:
           - "Shared/GlowPaywallView.swift"
           - "Shared/StoreManager.swift"
+
     dependencies: []
     settings:
       base:

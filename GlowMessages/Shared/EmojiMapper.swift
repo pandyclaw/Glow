@@ -31,7 +31,7 @@ enum EmojiMapper {
     }
     private static func shapeFor(_ cat: EmojiCategory) -> GlowShape {
         switch cat {
-        case .yellowFace: return .sphere
+        case .yellowFace: return .face
         case .heart:      return .heart
         case .skull:      return .skull
         case .animal:     return .animalBlob
@@ -49,7 +49,7 @@ enum EmojiMapper {
         case .rainbow:    return .arc
         case .lightning:  return .bolt
         case .snowflake:  return .snowflake
-        case .alien:      return .elongatedSphere
+        case .alien:      return .face  // alien face
         case .globe:      return .globe
         case .flower:     return .flower
         case .wave:       return .wave

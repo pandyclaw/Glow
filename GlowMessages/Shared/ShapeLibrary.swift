@@ -17,6 +17,7 @@ enum ShapeLibrary {
     static func points(for shape: GlowShape, count: Int) -> [Point3D] {
         switch shape {
         case .sphere:          return sphere(count: count)
+        case .face:            return faceEmoji(count: count)
         case .heart:           return heart(count: count)
         case .star:            return star(count: count)
         case .diamond:         return diamond(count: count)
@@ -52,6 +53,47 @@ enum ShapeLibrary {
         }
         return pts
     }
+
+    // Face emoji: sphere with eye cavities and mouth curve visible
+    static func faceEmoji(count: Int) -> [Point3D] {
+        var pts: [Point3D] = []; var s = count + 42
+        let faceShare = Int(Double(count) * 0.70)  // face volume
+        let eyeShare = Int(Double(count) * 0.15)   // 2 eyes
+        let mouthShare = count - faceShare - eyeShare  // smile
+
+        // Face sphere
+        while pts.count < faceShare {
+            let x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
+            guard x*x+y*y+z*z <= 1 else { continue }
+            // Remove eye regions (hollow sockets)
+            let lEye = (x+0.3)*(x+0.3) + (y-0.2)*(y-0.2)
+            let rEye = (x-0.3)*(x-0.3) + (y-0.2)*(y-0.2)
+            if lEye > 0.03 && rEye > 0.03 { pts.append(Point3D(x:x*0.9, y:y*0.9, z:z*0.85)) }
+        }
+
+        // Eyes (dense small spheres)
+        let eyeStart = pts.count
+        while pts.count < eyeStart + eyeShare {
+            let side: Double = pts.count - eyeStart < eyeShare/2 ? -1 : 1
+            let x = rng(&s)*2-1, y = rng(&s)*2-1, z = rng(&s)*2-1
+            if x*x+y*y+z*z <= 1 {
+                pts.append(Point3D(x: x*0.12 + side*0.30, y: y*0.12 + 0.20, z: z*0.08 + 0.60))
+            }
+        }
+
+        // Smile (arc of points on face surface)
+        let mouthStart = pts.count
+        while pts.count < mouthStart + mouthShare {
+            let t = rng(&s) * Double.pi * 0.9 + Double.pi * 0.05  // π/12 to 11π/12
+            let r = 0.38 + (rng(&s)-0.5)*0.06
+            let x = cos(t) * r
+            let y = -0.15 - sin(t) * 0.15  // curved down = smile
+            let z = sqrt(max(0, 1 - x*x - y*y)) * 0.82
+            pts.append(Point3D(x:x, y:y, z:z))
+        }
+        return pts
+    }
+
 
     static func heart(count: Int) -> [Point3D] {
         var pts: [Point3D] = []; var s = count + 42
