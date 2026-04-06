@@ -91,7 +91,7 @@ struct WelcomeView: View {
                                                 .frame(width: 34, height: 34)
                                                 .shadow(color: theme.primaryColor.opacity(0.5), radius: 8)
                                                 .overlay(Circle().stroke(.white, lineWidth: settings.theme == theme ? 2.5 : 0).padding(3))
-                                                .scaleEffect(settings.theme == theme ? 1.2 : 1.0)
+                                                .scaleEffect(settings.theme == theme ? 1.0 : 0.92)
                                                 .animation(.spring(duration: 0.3), value: settings.theme == theme)
                                             Text(theme.displayName).font(.system(size: 9, weight: .medium))
                                                 .foregroundStyle(.white.opacity(settings.theme == theme ? 0.9 : 0.3))
@@ -101,10 +101,12 @@ struct WelcomeView: View {
                             }
                         }
                         .contentMargins(.horizontal, 20, for: .scrollContent)
+                        .scrollClipDisabled()
                     }
+                    .padding(.vertical, 6)
                     .opacity(appeared ? 1 : 0)
                     .animation(.easeOut(duration: 0.7).delay(0.2), value: appeared)
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: 16)
                     // Shape picker
                     VStack(alignment: .leading, spacing: 8) {
                         Text("SHAPE").font(.system(size: 10, weight: .bold)).tracking(2)
@@ -121,7 +123,6 @@ struct WelcomeView: View {
                                                     .overlay(RoundedRectangle(cornerRadius: 12)
                                                         .stroke(settings.shape == shape ? settings.theme.primaryColor.opacity(0.7) : .clear, lineWidth: 1.5)))
                                                 .foregroundStyle(settings.shape == shape ? settings.theme.primaryColor : .white.opacity(0.35))
-                                                .scaleEffect(settings.shape == shape ? 1.1 : 1.0)
                                                 .animation(.spring(duration: 0.3), value: settings.shape == shape)
                                             Text(shape.displayName).font(.system(size: 9))
                                                 .foregroundStyle(.white.opacity(0.3))
@@ -131,6 +132,7 @@ struct WelcomeView: View {
                             }
                         }
                         .contentMargins(.horizontal, 20, for: .scrollContent)
+                        .scrollClipDisabled()
                     }
                     .opacity(appeared ? 1 : 0)
                     .animation(.easeOut(duration: 0.7).delay(0.3), value: appeared)
