@@ -43,10 +43,29 @@ enum TextPointGenerator {
         let lineCount = lines.count
         guard lineCount > 0 else { return fallback(count: count) }
 
-        // Dynamic font size: fills canvas, shrinks for more lines
-        let maxFontPt = CGFloat(canvasH) / CGFloat(lineCount) * 0.82
-        let minFontPt: CGFloat = 28 * scale
-        let fontSize = max(minFontPt, min(maxFontPt, CGFloat(canvasW) / 8))
+        // Dynamic font size: size to fill canvas width for the longest line
+        // Binary search for best font size that fits the canvas
+        let maxFontPt = CGFloat(canvasH) / CGFloat(lineCount) * 0.88
+        let minFontPt: CGFloat = 20 * scale
+
+        var bestFontSize: CGFloat = minFontPt
+        var lo: CGFloat = minFontPt, hi: CGFloat = maxFontPt
+        let testAttrsForSize = { (sz: CGFloat) -> [NSAttributedString.Key: Any] in
+            let f = CTFontCreateWithName("Helvetica-Bold" as CFString, sz, nil)
+            return [NSAttributedString.Key.font: f]
+        }
+        // Find the font size where the LONGEST line fills ~90% of canvas width
+        let longestLine = lines.max(by: { a, b in
+            let aWidth = (NSAttributedString(string: a, attributes: testAttrsForSize(50)) as NSAttributedString).size().width
+            let bWidth = (NSAttributedString(string: b, attributes: testAttrsForSize(50)) as NSAttributedString).size().width
+            return aWidth < bWidth
+        }) ?? lines[0]
+        for _ in 0..<12 {
+            let mid = (lo + hi) / 2
+            let testW = (NSAttributedString(string: longestLine, attributes: testAttrsForSize(mid)) as NSAttributedString).size().width
+            if testW < CGFloat(canvasW) * 0.88 { lo = mid } else { hi = mid }
+        }
+        let fontSize = min(lo, maxFontPt)
 
         // Use system font — cascade through options for language support
         // Try SF UI Bold first, fall back to Helvetica Neue Bold for reliability
