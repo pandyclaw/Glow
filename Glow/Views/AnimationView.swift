@@ -170,7 +170,7 @@ struct AnimationView: View {
                         Spacer()
                     }
                     .padding(.top, 16)
-                    .opacity(showControls ? 1 : 0)
+                    .opacity(showControls ? 1 : 0.0)
                     .animation(.easeInOut(duration: 0.3), value: showControls)
 
                     Spacer()
@@ -201,7 +201,7 @@ struct AnimationView: View {
                     .padding(.vertical, 12)
                     .background(.ultraThinMaterial.opacity(0.6), in: RoundedRectangle(cornerRadius: 24))
                     .padding(.horizontal, 40).padding(.bottom, 16)
-                    .opacity(showControls ? 1 : 0)
+                    .opacity(showControls ? 1 : 0.15)
                     .animation(.easeInOut(duration: 0.35), value: showControls)
                 }
             }
@@ -242,7 +242,11 @@ struct AnimationView: View {
                     await MainActor.run { withAnimation { showControls = false } }
                 }
             }
-            .gesture(DragGesture(minimumDistance: 0).onChanged { touchPoint = $0.location }.onEnded { _ in touchPoint = nil })
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { touchPoint = $0.location }
+                    .onEnded { _ in touchPoint = nil }
+            )
         }.ignoresSafeArea()
         .sheet(isPresented: $showShareSheet) {
             if let url = exportURL {
