@@ -14,10 +14,10 @@ enum ShapeLibrary {
         return Double(seed) / Double(0x7fffffff)
     }
 
-    static func points(for shape: GlowShape, count: Int) -> [Point3D] {
+    static func points(for shape: GlowShape, count: Int, faceVariant: FaceVariant = .neutral) -> [Point3D] {
         switch shape {
         case .sphere:          return sphere(count: count)
-        case .face:            return faceEmoji(count: count)
+        case .face:            return faceEmoji(count: count, variant: faceVariant)
         case .heart:           return heart(count: count)
         case .star:            return star(count: count)
         case .diamond:         return diamond(count: count)
@@ -54,45 +54,214 @@ enum ShapeLibrary {
         return pts
     }
 
-    // Face emoji: sphere with eye cavities and mouth curve visible
-    static func faceEmoji(count: Int) -> [Point3D] {
-        var pts: [Point3D] = []; var s = count + 42
-        let faceShare = Int(Double(count) * 0.70)  // face volume
-        let eyeShare = Int(Double(count) * 0.15)   // 2 eyes
-        let mouthShare = count - faceShare - eyeShare  // smile
 
-        // Face sphere
+    // MARK: - Face Variants
+    enum FaceVariant {
+        case neutral       // 😀😊 — basic smile + eyes
+        case laughingCry   // 😂🤣 — squint + tears
+        case heartEyes     // 😍🥰 — heart shapes for eyes
+        case crying        // 😭😢 — tear streams
+        case winkKiss      // 😘😗 — one wink + kiss mark
+        case sunglasses    // 😎🤙 — rectangular lens bar
+        case devilHorns    // 😈👿 — two small horn bumps
+        case pleading      // 🥺 — large round eyes
+        case starEyes      // 🤩 — 6-point star eyes
+        case angry         // 😤😡 — slash brows + steam
+        case sick          // 🤢🤮 — green tint, droopy eyes
+        case skull         // 💀 — handled separately
+    }
+
+    static func faceEmoji(count: Int, variant: FaceVariant = .neutral) -> [Point3D] {
+        var pts: [Point3D] = []; var s = count + 42
+        let faceShare  = Int(Double(count) * 0.62)
+        let eyeShare   = Int(Double(count) * 0.22)
+        let mouthShare = Int(Double(count) * 0.10)
+        let extraShare = count - faceShare - eyeShare - mouthShare
+
+        // --- FACE SPHERE (with eye cavity cutouts) ---
         while pts.count < faceShare {
             let x=rng(&s)*2-1, y=rng(&s)*2-1, z=rng(&s)*2-1
             guard x*x+y*y+z*z <= 1 else { continue }
-            // Remove eye regions (hollow sockets)
-            let lEye = (x+0.3)*(x+0.3) + (y-0.2)*(y-0.2)
-            let rEye = (x-0.3)*(x-0.3) + (y-0.2)*(y-0.2)
-            if lEye > 0.03 && rEye > 0.03 { pts.append(Point3D(x:x*0.9, y:y*0.9, z:z*0.85)) }
-        }
-
-        // Eyes (dense small spheres)
-        let eyeStart = pts.count
-        while pts.count < eyeStart + eyeShare {
-            let side: Double = pts.count - eyeStart < eyeShare/2 ? -1 : 1
-            let x = rng(&s)*2-1, y = rng(&s)*2-1, z = rng(&s)*2-1
-            if x*x+y*y+z*z <= 1 {
-                pts.append(Point3D(x: x*0.12 + side*0.30, y: y*0.12 + 0.20, z: z*0.08 + 0.60))
+            // Eye cavity positions vary by variant
+            let eyeY: Double = variant == .pleading ? 0.10 : 0.18
+            let eyeR: Double = variant == .pleading ? 0.07 : (variant == .starEyes ? 0.06 : 0.04)
+            let lEye = (x+0.28)*(x+0.28) + (y-eyeY)*(y-eyeY)
+            let rEye = (x-0.28)*(x-0.28) + (y-eyeY)*(y-eyeY)
+            if lEye > eyeR && rEye > eyeR {
+                // Devil horns: add bumps at top
+                if variant == .devilHorns {
+                    let lHorn = (x+0.45)*(x+0.45) + (y-0.75)*(y-0.75)
+                    let rHorn = (x-0.45)*(x-0.45) + (y-0.75)*(y-0.75)
+                    if lHorn > 0.025 && rHorn > 0.025 {
+                        pts.append(Point3D(x:x*0.88, y:y*0.9, z:z*0.82))
+                    }
+                } else {
+                    pts.append(Point3D(x:x*0.88, y:y*0.9, z:z*0.82))
+                }
             }
         }
 
-        // Smile (arc of points on face surface)
+        // Devil horns
+        if variant == .devilHorns {
+            let hornStart = pts.count - (faceShare - (pts.count - (pts.count - faceShare + faceShare)))
+            // Just add horn points directly
+            var hornAdded = 0
+            while hornAdded < extraShare {
+                let side: Double = hornAdded < extraShare/2 ? -1 : 1
+                let x = rng(&s)*2-1; let y = rng(&s)*2-1; let z = rng(&s)*2-1
+                if x*x+y*y+z*z <= 1 {
+                    pts.append(Point3D(x: x*0.12 + side*0.45, y: y*0.12 + 0.78, z: z*0.1 + 0.4))
+                    hornAdded += 1
+                }
+            }
+        }
+
+        // --- EYES ---
+        let eyeStart = pts.count
+        while pts.count < eyeStart + eyeShare {
+            let side: Double = pts.count - eyeStart < eyeShare/2 ? -1 : 1
+            let eyeX = side * 0.28
+            let eyeY: Double = variant == .pleading ? 0.10 : 0.18
+
+            switch variant {
+            case .heartEyes:
+                // Heart-shaped eyes: use heart parametric
+                let t = rng(&s) * 2 * Double.pi
+                let hx = 16 * pow(sin(t), 3) / 17.0
+                let hy = -(13*cos(t) - 5*cos(2*t) - 2*cos(3*t) - cos(4*t)) / 17.0
+                pts.append(Point3D(x: hx*0.14 + eyeX, y: hy*0.14 + eyeY, z: rng(&s)*0.06 + 0.55))
+
+            case .laughingCry:
+                // Squinted/closed eyes: thin horizontal slit
+                let ex = (rng(&s)*2-1)*0.12 + eyeX
+                let ey = (rng(&s)*2-1)*0.02 + eyeY  // thin
+                let ez = rng(&s)*0.04 + 0.55
+                pts.append(Point3D(x:ex, y:ey, z:ez))
+
+            case .winkKiss:
+                // Left eye: normal; Right eye: closed slit
+                if side < 0 {
+                    let x = rng(&s)*2-1; let y = rng(&s)*2-1; let z = rng(&s)*2-1
+                    if x*x+y*y+z*z <= 1 {
+                        pts.append(Point3D(x:x*0.10+eyeX, y:y*0.10+eyeY, z:z*0.06+0.55))
+                    }
+                } else {
+                    // wink: thin slit
+                    pts.append(Point3D(x:(rng(&s)*2-1)*0.10+eyeX, y:(rng(&s)*2-1)*0.015+eyeY, z:rng(&s)*0.04+0.55))
+                }
+
+            case .sunglasses:
+                // Horizontal bar across both eyes
+                let lensX = (rng(&s)*2-1)*0.35  // spans both eyes
+                let lensY = eyeY + (rng(&s)*2-1)*0.04
+                pts.append(Point3D(x:lensX, y:lensY, z:rng(&s)*0.03+0.58))
+
+            case .starEyes:
+                // 6-point star per eye
+                let starT = rng(&s) * Double.pi / 3  // 6 sectors
+                let starR = 0.06 + rng(&s)*0.04
+                pts.append(Point3D(x:cos(starT)*starR + eyeX, y:sin(starT)*starR + eyeY, z:rng(&s)*0.04+0.55))
+
+            case .pleading:
+                // Large round eyes
+                let x=rng(&s)*2-1; let y=rng(&s)*2-1; let z=rng(&s)*2-1
+                if x*x+y*y+z*z <= 1 {
+                    pts.append(Point3D(x:x*0.15+eyeX, y:y*0.15+eyeY, z:z*0.07+0.55))
+                }
+
+            default:
+                // Normal round eyes
+                let x=rng(&s)*2-1; let y=rng(&s)*2-1; let z=rng(&s)*2-1
+                if x*x+y*y+z*z <= 1 {
+                    pts.append(Point3D(x:x*0.10+eyeX, y:y*0.10+eyeY, z:z*0.06+0.55))
+                }
+            }
+        }
+
+        // Sunglasses: skip duplicate eyes
+        if variant == .sunglasses {
+            // Eyes already done in lens sweep above, skip second pass
+        }
+
+        // --- MOUTH ---
         let mouthStart = pts.count
         while pts.count < mouthStart + mouthShare {
-            let t = rng(&s) * Double.pi * 0.9 + Double.pi * 0.05  // π/12 to 11π/12
-            let r = 0.38 + (rng(&s)-0.5)*0.06
-            let x = cos(t) * r
-            let y = -0.15 - sin(t) * 0.15  // curved down = smile
-            let z = sqrt(max(0, 1 - x*x - y*y)) * 0.82
-            pts.append(Point3D(x:x, y:y, z:z))
+            switch variant {
+            case .laughingCry, .crying:
+                // Open mouth (bigger arc)
+                let t = rng(&s) * Double.pi * 1.4 + Double.pi * (-0.2)
+                let mx = cos(t) * 0.35
+                let my = -0.28 - sin(t) * 0.18
+                let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.75
+                pts.append(Point3D(x:mx, y:my, z:mz))
+
+            case .angry:
+                // Flat or slight frown
+                let t = rng(&s) * Double.pi * 0.8 + Double.pi * 0.1
+                let mx = cos(t) * 0.28
+                let my = -0.18 + sin(t) * 0.06  // upward = frown
+                let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.78
+                pts.append(Point3D(x:mx, y:my, z:mz))
+
+            case .winkKiss:
+                // Small kiss pout on one side
+                let t = rng(&s) * Double.pi * 0.5 + Double.pi * 0.25
+                let mx = cos(t) * 0.15 + 0.25  // right side
+                let my = -0.22
+                let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.78
+                pts.append(Point3D(x:mx, y:my, z:mz))
+
+            default:
+                // Standard smile arc
+                let t = rng(&s) * Double.pi * 0.9 + Double.pi * 0.05
+                let mx = cos(t) * 0.35
+                let my = -0.18 - sin(t) * 0.14
+                let mz = sqrt(max(0, 1 - mx*mx - my*my)) * 0.80
+                pts.append(Point3D(x:mx, y:my, z:mz))
+            }
         }
+
+        // --- EXTRA FEATURES ---
+        let extraStart = pts.count
+        var extraCount = 0
+        while extraCount < extraShare {
+            switch variant {
+            case .laughingCry, .crying:
+                // Tears: vertical streaks below eyes
+                let side: Double = extraCount < extraShare/2 ? -1 : 1
+                let tx = side * (0.25 + (rng(&s)-0.5)*0.06)
+                let ty = rng(&s) * (-0.35) + 0.05  // falling down
+                let tz = sqrt(max(0, 1 - tx*tx - ty*ty)) * 0.82
+                pts.append(Point3D(x:tx, y:ty, z:tz))
+
+            case .angry:
+                // Steam puffs above head
+                let sx = (rng(&s)*2-1)*0.3
+                let sy = 0.85 + rng(&s)*0.25
+                let sz = (rng(&s)*2-1)*0.2
+                pts.append(Point3D(x:sx, y:sy, z:sz))
+
+            case .sunglasses:
+                // Bridge of glasses
+                let bx = (rng(&s)*2-1)*0.08
+                let by = 0.18 + (rng(&s)-0.5)*0.02
+                let bz = 0.60
+                pts.append(Point3D(x:bx, y:by, z:bz))
+
+            default:
+                // Small cheek blush circles
+                let side: Double = extraCount < extraShare/2 ? -1 : 1
+                let cx = side * (0.45 + (rng(&s)-0.5)*0.05)
+                let cy = 0.05 + (rng(&s)-0.5)*0.05
+                let cz = sqrt(max(0, 1 - cx*cx - cy*cy)) * 0.85
+                pts.append(Point3D(x:cx, y:cy, z:cz))
+            }
+            extraCount += 1
+        }
+
         return pts
     }
+
 
 
     static func heart(count: Int) -> [Point3D] {

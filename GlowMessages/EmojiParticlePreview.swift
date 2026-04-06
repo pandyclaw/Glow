@@ -77,7 +77,7 @@ struct EmojiParticlePreview: View {
         }
         .onAppear {
             let mapping = EmojiMapper.map(emoji)
-            let pts = ShapeLibrary.points(for: mapping.shape, count: 300)
+            let pts = ShapeLibrary.points(for: mapping.shape, count: 300, faceVariant: mapping.faceVariant)
             points = pts.enumerated().map { i, p in
                 PreviewParticle(id: i, normX: p.x, normY: p.y, normZ: p.z,
                                 colorOffset: Double(i) / Double(pts.count))
@@ -87,7 +87,7 @@ struct EmojiParticlePreview: View {
         .onChange(of: emoji) { _, _ in
             appeared = false
             let mapping = EmojiMapper.map(emoji)
-            let pts = ShapeLibrary.points(for: mapping.shape, count: 300)
+            let pts = ShapeLibrary.points(for: mapping.shape, count: 300, faceVariant: mapping.faceVariant)
             points = pts.enumerated().map { i, p in
                 PreviewParticle(id: i, normX: p.x, normY: p.y, normZ: p.z,
                                 colorOffset: Double(i) / Double(pts.count))

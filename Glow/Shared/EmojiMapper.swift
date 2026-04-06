@@ -21,13 +21,15 @@ struct EmojiMapping {
     let emoji:String; let category:EmojiCategory
     let shape:GlowShape; let palette:EmojiColorPalette
     let animationHints:AnimationHints
+    let faceVariant: ShapeLibrary.FaceVariant
 }
 
 enum EmojiMapper {
     static func map(_ emoji: String) -> EmojiMapping {
         let cat = classifyFull(emoji)
         return EmojiMapping(emoji:emoji, category:cat, shape:shapeFor(cat),
-                            palette:paletteFor(emoji,cat), animationHints:hintsFor(cat))
+                            palette:paletteFor(emoji,cat), animationHints:hintsFor(cat),
+                            faceVariant: faceVariantFor(emoji))
     }
     private static func shapeFor(_ cat: EmojiCategory) -> GlowShape {
         switch cat {
@@ -85,6 +87,23 @@ enum EmojiMapper {
         default:          return EmojiColorPalette(Color(red:0.5,green:0.4,blue:0.9),Color(red:0.3,green:0.6,blue:0.95),.white,Color(red:0.5,green:0.5,blue:1).opacity(0.6))
         }
     }
+    private static func faceVariantFor(_ emoji: String) -> ShapeLibrary.FaceVariant {
+        guard let v = emoji.unicodeScalars.first?.value else { return .neutral }
+        switch v {
+        case 0x1F602, 0x1F923: return .laughingCry  // 😂🤣
+        case 0x1F60D, 0x1F970: return .heartEyes    // 😍🥰
+        case 0x1F62D, 0x1F622: return .crying       // 😭😢
+        case 0x1F618, 0x1F617, 0x1F619: return .winkKiss  // 😘😗😙
+        case 0x1F60E, 0x1F913: return .sunglasses   // 😎🤓
+        case 0x1F608, 0x1F47F: return .devilHorns   // 😈👿
+        case 0x1F97A, 0x1F499: return .pleading     // 🥺
+        case 0x1F929, 0x1F60F: return .starEyes     // 🤩😏
+        case 0x1F620, 0x1F621, 0x1F624, 0x1F92C: return .angry  // 😠😡😤🤬
+        case 0x1F922, 0x1F92E: return .sick         // 🤢🤮
+        default: return .neutral
+        }
+    }
+
     private static func hintsFor(_ cat:EmojiCategory)->AnimationHints{
         switch cat {
         case .fire:      return AnimationHints(0.2,0.8,0.3,0,0,700)
