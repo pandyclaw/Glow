@@ -56,11 +56,13 @@ class BlobEngine {
     
     func setTextTargets(name: String, size: CGSize) {
         guard !name.isEmpty else { textTargetPoints = []; return }
-        let pts = TextPointGenerator.points(for: name, count: count, canvasSize: CGSize(width: 512, height: 128))
+        let pts = TextPointGenerator.points(for: name, count: count, screenSize: size)
         let cx = size.width * 0.5, cy = size.height * 0.5
-        let textScale = min(size.width, size.height) * 0.42
+        // Scale: x fills ~88% screen width, y uses dynamic scale from generator
+        let xScale = size.width * 0.44
+        let yScale = size.height * 0.35
         textTargetPoints = pts.map { p in
-            CGPoint(x: cx + CGFloat(p.x) * textScale, y: cy + CGFloat(p.y) * textScale)
+            CGPoint(x: cx + CGFloat(p.x) * xScale, y: cy + CGFloat(p.y) * yScale)
         }
     }
 
