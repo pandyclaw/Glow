@@ -48,10 +48,14 @@ enum TextPointGenerator {
         let minFontPt: CGFloat = 28 * scale
         let fontSize = max(minFontPt, min(maxFontPt, CGFloat(canvasW) / 8))
 
-        // Use system font (supports ALL languages: CJK, Arabic, Latin, etc.)
-        let font = CTFontCreateWithName(".SFUI-Bold" as CFString, fontSize, nil)
-        let fallbackFont = CTFontCreateWithName("Helvetica-Bold" as CFString, fontSize, nil)
-        let useFont: CTFont = font
+        // Use system font — cascade through options for language support
+        // Try SF UI Bold first, fall back to Helvetica Neue Bold for reliability
+        var useFont: CTFont = CTFontCreateWithName("Helvetica-Bold" as CFString, fontSize, nil)
+        let sfFont = CTFontCreateWithName(".AppleSystemUIFontBold" as CFString, fontSize, nil)
+        let sfName = CTFontCopyPostScriptName(sfFont) as String
+        if !sfName.contains("LastResort") && !sfName.isEmpty {
+            useFont = sfFont
+        }
 
         // Total block height
         let lineH = fontSize * 1.25

@@ -59,11 +59,12 @@ class BlobEngine {
         guard !name.isEmpty else { textTargetPoints = []; return }
         let pts = TextPointGenerator.points(for: name, count: count, screenSize: size)
         let cx = size.width * 0.5, cy = size.height * 0.5
-        // Scale: x fills ~88% screen width, y uses dynamic scale from generator
-        let xScale = size.width * 0.44
-        let yScale = size.height * 0.35
+        // pts are in -1...1 relative to canvas size
+        // canvas is screenSize, so scale directly by half-dimensions
+        let xHalf = size.width * 0.5
+        let yHalf = size.height * 0.5
         textTargetPoints = pts.map { p in
-            CGPoint(x: cx + CGFloat(p.x) * xScale, y: cy + CGFloat(p.y) * yScale)
+            CGPoint(x: cx + CGFloat(p.x) * xHalf, y: cy - CGFloat(p.y) * yHalf)
         }
     }
 
@@ -73,7 +74,7 @@ class BlobEngine {
         let center = CGPoint(x: cx, y: cy)
         let shapeScale = min(screenSize.width, screenSize.height) * 0.28  // bigger shape
         
-        let ff=4.0, conv=2.5, hold=4.0, pDur=4.0, nr=4.5, scat=3.0
+        let ff=2.5, conv=1.5, hold=2.5, pDur=2.5, nr=4.0, scat=2.0
         let cA = ff+conv+hold+pDur+scat
         let cB = ff+conv+hold+pDur+nr+scat
         let pair = cA+cB
@@ -96,6 +97,15 @@ class BlobEngine {
             else{phase = .scattering;prog=(c-ff-conv-hold-pDur-nr)/scat}
         }
         
+
+        // Override phase for Name-only mode
+        if nameOnlyMode && !textTargetPoints.isEmpty {
+            let loopLen = 7.0
+            let c = t.truncatingRemainder(dividingBy: loopLen)
+            phase = .nameReveal
+            prog = min(1.0, c / loopLen)
+        }
+
         let pts3D = shape.formationPoints3D(count: count)
         var particles: [Particle] = []
         var heartGlow = 0.0
