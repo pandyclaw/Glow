@@ -15,7 +15,7 @@ public struct GlowPaywallView: View {
         var title: String { self == .monthly ? "Monthly" : "Yearly" }
         var price: String { self == .monthly ? "$2.99/mo" : "$9.99/yr" }
         var badge: String? { self == .yearly ? "Save 72%" : nil }
-        var productId: String { self == .monthly ? "com.glow.pro.monthly" : "com.glow.pro.yearly" }
+        var productId: String { self == .monthly ? "com.pandyclaw.glow.pro.monthly" : "com.pandyclaw.glow.pro.yearly" }
     }
 
     public var body: some View {

@@ -8,7 +8,7 @@ public class StoreManager: ObservableObject {
     @Published public var isPurchasing = false
     @Published public var products: [Product] = []
 
-    private let productIds = ["com.glow.pro.monthly", "com.glow.pro.yearly"]
+    private let productIds = ["com.pandyclaw.glow.pro.monthly", "com.pandyclaw.glow.pro.yearly"]
 
     public func loadProducts() async {
         do {

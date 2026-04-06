@@ -10,7 +10,7 @@ struct CompactEmojiGrid: View {
     let onSelect: (String) -> Void
 
     // Popular emoji in ~5 categories, 16 total for grid
-    private let recentEmoji: [String] = ["😀","❤️","⭐","🔥","💎","💀","🌙","🐶","🇺🇸","☁️","🌈","⚡","❄️","🎵","🌸","🌊"]
+    private let recentEmoji: [String] = ["😂","❤️","😍","🔥","💀","⭐","💎","🌙","😎","🥺","🤩","😅","🐶","🦋","🇺🇸","🌸","☁️","🌈","⚡","❄️","🎵","🍕","🎉","✨","💪","👀","🥳","🫶","🧠","💯","🏠","🎮"]
 
     var body: some View {
         VStack(spacing: 0) {

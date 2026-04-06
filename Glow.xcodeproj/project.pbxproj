@@ -22,6 +22,7 @@
 		773B5AD56A7E511E4BAF0F33 /* ExpandedCustomizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8780A80E4BA5390EE91053E0 /* ExpandedCustomizerView.swift */; };
 		8EDD67E24977EF89DAFA35C9 /* ShapeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73483B3D681D116463EE3D8B /* ShapeType.swift */; };
 		B29C40E5AAFB8DBAABC33063 /* ColorTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8F56C88841CCF6C624CCE5 /* ColorTheme.swift */; };
+		B9C3F5AAE66BE5200D3542C9 /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = F28E57B9E4DDD4828BA52444 /* Configuration.storekit */; };
 		CC4C525EAEC5F7F050CF5D4C /* EmojiPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA5760C7EDF110DCB6B25B2 /* EmojiPickerView.swift */; };
 		CD221BB27F34B8067A9EB887 /* EmojiParticlePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09720E9108FCC403BA03CE8D /* EmojiParticlePreview.swift */; };
 		D32A98B619D11301638DE698 /* GlowMessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69A09D6ADEF4B5F1821984AA /* GlowMessagesView.swift */; };
@@ -80,6 +81,7 @@
 		8AF3CFA9B54DCDD325C84B6F /* GlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowApp.swift; sourceTree = "<group>"; };
 		BF517D7451A9545250208F9E /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		CB8F56C88841CCF6C624CCE5 /* ColorTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorTheme.swift; sourceTree = "<group>"; };
+		F28E57B9E4DDD4828BA52444 /* Configuration.storekit */ = {isa = PBXFileReference; path = Configuration.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				3BF1A2B7E02F330EE0102990 /* Assets.xcassets */,
+				F28E57B9E4DDD4828BA52444 /* Configuration.storekit */,
 				8AF3CFA9B54DCDD325C84B6F /* GlowApp.swift */,
 				4B41B87E9E9F5DE26F2F41CC /* Info.plist */,
 				601A5A75F6BD8D088DE2DE9E /* PrivacyInfo.xcprivacy */,
@@ -259,11 +262,11 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					C423EF9ABE9893D0751669C6 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = A6SGBT9MYX;
 						ProvisioningStyle = Automatic;
 					};
 					D8B26740CAB956DDDCF0D308 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = A6SGBT9MYX;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -305,6 +308,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				43011833D438BBA9A49F0843 /* Assets.xcassets in Resources */,
+				B9C3F5AAE66BE5200D3542C9 /* Configuration.storekit in Resources */,
 				4E7F7838A6BF7303ACD45D4F /* Preview Assets.xcassets in Resources */,
 				6782FC8F1EA1B787DE9D8CF2 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -408,7 +412,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = A6SGBT9MYX;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -500,7 +504,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = A6SGBT9MYX;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;

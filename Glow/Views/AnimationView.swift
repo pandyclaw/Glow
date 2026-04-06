@@ -21,6 +21,7 @@ struct HeartShape: Shape {
 struct AnimationView: View {
     @EnvironmentObject var settings: GlowSettings
     @Binding var showSettings: Bool
+    var onBack: (() -> Void)? = nil
     @State private var engine = BlobEngine()
     @State private var startTime: Date? = nil
     @State private var touchPoint: CGPoint? = nil
@@ -124,19 +125,20 @@ struct AnimationView: View {
                     Spacer()
 
                     // Bottom control bar
-                    HStack(spacing: 20) {
-                        // Settings
-                        controlButton(icon: "gearshape.fill") { showSettings = true }
+                    HStack(spacing: 16) {
+                        // Back button
+                        controlButton(icon: "chevron.left") { showBack() }
                         Spacer()
                         // Replay
                         controlButton(icon: "arrow.counterclockwise") {
                             startTime = Date()
                         }
-                        Spacer()
+                        // Settings
+                        controlButton(icon: "gearshape.fill") { showSettings = true }
                         // Share/Export
                         if isExporting {
                             ProgressView().tint(.white).scaleEffect(0.9)
-                                .frame(width: 40, height: 40)
+                                .frame(width: 44, height: 44)
                                 .background(Color.white.opacity(0.08), in: Circle())
                         } else {
                             controlButton(icon: "square.and.arrow.up") {
@@ -190,6 +192,10 @@ struct AnimationView: View {
                 ShareSheet(activityItems: [url])
             }
         }
+    }
+
+    private func showBack() {
+        onBack?()
     }
 
     @ViewBuilder

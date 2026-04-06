@@ -24,7 +24,11 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             if showAnimation {
-                AnimationView(showSettings: $showSettings)
+                AnimationView(showSettings: $showSettings, onBack: {
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            showAnimation = false
+                        }
+                    })
                     .transition(.opacity.combined(with: .scale(scale: 1.1)))
             } else {
                 WelcomeView(onStart: {

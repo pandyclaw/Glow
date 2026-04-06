@@ -1,0 +1,54 @@
+{
+  "identifier" : "GlowProSubscriptions",
+  "nonConsumableIAP" : [],
+  "consumableIAP" : [],
+  "subscriptionGroups" : [
+    {
+      "name" : "Glow Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "displayPrice" : "2.99",
+          "familySharable" : false,
+          "groupNumber" : 1,
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited 3D emoji, all shapes, no watermark",
+              "displayName" : "Glow Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.pandyclaw.glow.pro.monthly",
+          "referenceName" : "Pro Monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "subscriptionGroupID" : "glowpro",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "displayPrice" : "9.99",
+          "familySharable" : false,
+          "groupNumber" : 2,
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited 3D emoji, all shapes, no watermark",
+              "displayName" : "Glow Pro Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.pandyclaw.glow.pro.yearly",
+          "referenceName" : "Pro Yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "subscriptionGroupID" : "glowpro",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 2,
+    "minor" : 0
+  }
+}
