@@ -136,7 +136,57 @@ struct WelcomeView: View {
                     }
                     .opacity(appeared ? 1 : 0)
                     .animation(.easeOut(duration: 0.7).delay(0.3), value: appeared)
-                    Spacer().frame(height: 36)
+                    Spacer().frame(height: 16)
+
+                    // Mode picker
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("MODE")
+                                .font(.system(size: 10, weight: .bold)).tracking(2)
+                                .foregroundStyle(.white.opacity(0.25))
+                            Spacer()
+                        }
+                        .padding(.horizontal, 20)
+
+                        HStack(spacing: 8) {
+                            ForEach(AnimationMode.allCases) { mode in
+                                modeButton(icon: mode.iconName, label: mode.displayName,
+                                           active: settings.animationMode == mode) {
+                                    settings.animationMode = mode
+                                    settings.useEmojiMode = mode == .emojiMode
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 20)
+
+                        if settings.animationMode == .emojiMode {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(["✨","❤️","😂","🔥","💀","⭐","💎","🌙","😍","🐶","🇺🇸","☁️","🌈","⚡","❄️","🎵","🌸","🥺","🤩","😈","🦋","🎉","💪","🧠"], id: \.self) { emoji in
+                                        Button { settings.selectedEmoji = emoji } label: {
+                                            Text(emoji).font(.system(size: 28))
+                                                .frame(width: 46, height: 46)
+                                                .background(RoundedRectangle(cornerRadius: 12)
+                                                    .fill(settings.selectedEmoji == emoji
+                                                          ? settings.theme.primaryColor.opacity(0.25)
+                                                          : .white.opacity(0.06))
+                                                    .overlay(RoundedRectangle(cornerRadius: 12)
+                                                        .stroke(settings.selectedEmoji == emoji
+                                                                ? settings.theme.primaryColor.opacity(0.8)
+                                                                : .clear, lineWidth: 1.5)))
+                                        }.buttonStyle(.plain)
+                                    }
+                                }.padding(.horizontal, 16)
+                            }
+                            .scrollClipDisabled()
+                            .padding(.top, 4)
+                        }
+                    }
+                    .padding(.vertical, 6)
+                    .opacity(appeared ? 1 : 0)
+                    .animation(.easeOut(duration: 0.7).delay(0.32), value: appeared)
+
+                    Spacer().frame(height: 20)
                     // Launch button
                     Button { nameFieldFocused = false; onStart() } label: {
                         HStack(spacing: 10) {
