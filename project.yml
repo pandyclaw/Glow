@@ -24,6 +24,7 @@ targets:
       - path: Glow
     dependencies:
       - package: GlowShared
+        product: GlowShared
       - target: GlowMessages
         embed: true
         codeSign: true
@@ -43,6 +44,7 @@ targets:
       - path: GlowMessages
     dependencies:
       - package: GlowShared
+        product: GlowShared
     settings:
       base:
         INFOPLIST_FILE: GlowMessages/Info.plist
