@@ -60,7 +60,7 @@ struct WelcomeView: View {
                                     .foregroundStyle(.white)
                                     .focused($nameFieldFocused)
                                     .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.words)
+                                    .textInputAutocapitalization(.never)
                                     .submitLabel(.go)
                                     .onSubmit { if canStart { onStart() } }
                                 .accessibilityLabel("Your name")
