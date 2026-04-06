@@ -42,7 +42,8 @@ struct CompactEmojiGrid: View {
                                       ? Color.white.opacity(0.15)
                                       : Color.white.opacity(0.05))
                             Text(emoji)
-                                .font(.system(size: 26))
+                                .font(.system(size: 24))
+                                .minimumScaleFactor(0.7)
                         }
                         .frame(height: 44)
                     }

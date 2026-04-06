@@ -97,6 +97,7 @@ public struct GlowPaywallView: View {
                     .background(Color(red:0.9,green:0.7,blue:0.2))
                     .foregroundStyle(.black)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .accessibilityLabel("Start Glow Pro subscription")
                 }
                 .disabled(store.isPurchasing)
                 .buttonStyle(.plain)
@@ -116,6 +117,7 @@ public struct GlowPaywallView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 28)).foregroundStyle(.white.opacity(0.4))
+                    .accessibilityLabel("Close")
             }
             .padding(20)
         }

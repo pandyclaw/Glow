@@ -63,6 +63,7 @@ struct WelcomeView: View {
                                     .textInputAutocapitalization(.words)
                                     .submitLabel(.go)
                                     .onSubmit { if canStart { onStart() } }
+                                .accessibilityLabel("Your name")
                                 if !settings.name.isEmpty {
                                     Button { settings.name = "" } label: {
                                         Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.25))
@@ -151,10 +152,13 @@ struct WelcomeView: View {
                     .animation(.spring(duration: 0.3), value: canStart)
                     .opacity(appeared ? 1 : 0)
                     .animation(.easeOut(duration: 0.7).delay(0.4), value: appeared)
+                    .accessibilityLabel(canStart ? "Launch Glow" : "Enter your name to continue")
+                    .accessibilityHint("Starts the 3D particle animation")
                     Spacer().frame(height: 60)
                 }
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now()+0.1) { appeared = true }
             DispatchQueue.main.asyncAfter(deadline: .now()+0.2) { glowPulse = true }

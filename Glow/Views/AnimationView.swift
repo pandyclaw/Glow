@@ -31,6 +31,7 @@ struct AnimationView: View {
     @State private var isExporting = false
     @State private var exportURL: URL? = nil
     @State private var showShareSheet = false
+    @State private var engineError = false
     
     var body: some View {
         GeometryReader { geo in
@@ -127,14 +128,14 @@ struct AnimationView: View {
                     // Bottom control bar
                     HStack(spacing: 16) {
                         // Back button
-                        controlButton(icon: "chevron.left") { showBack() }
+                        controlButton(icon: "chevron.left") { showBack() }.accessibilityLabel("Back to home")
                         Spacer()
                         // Replay
                         controlButton(icon: "arrow.counterclockwise") {
                             startTime = Date()
-                        }
+                        }.accessibilityLabel("Replay animation")
                         // Settings
-                        controlButton(icon: "gearshape.fill") { showSettings = true }
+                        controlButton(icon: "gearshape.fill") { showSettings = true }.accessibilityLabel("Settings")
                         // Share/Export
                         if isExporting {
                             ProgressView().tint(.white).scaleEffect(0.9)
@@ -143,7 +144,7 @@ struct AnimationView: View {
                         } else {
                             controlButton(icon: "square.and.arrow.up") {
                                 exportAnimation()
-                            }
+                            }.accessibilityLabel("Export and share animation")
                         }
                     }
                     .padding(.horizontal, 32).padding(.bottom, 36)
@@ -156,6 +157,7 @@ struct AnimationView: View {
             }
             .onAppear {
                 if !isSetup {
+                    guard !geo.size.width.isZero else { return }
                     engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 1200)
                         engine.setTextTargets(name: settings.name, size: geo.size)
                     startTime = Date(); isSetup = true
