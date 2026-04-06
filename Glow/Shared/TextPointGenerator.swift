@@ -121,61 +121,38 @@ enum TextPointGenerator {
     // MARK: - Text Wrapping
 
     private static func wrapText(_ text: String, maxWidth: CGFloat, scale: CGFloat) -> [String] {
-        // Split on existing newlines first
         let rawLines = text.components(separatedBy: "\n")
         var result: [String] = []
-
         let testFont = CTFontCreateWithName("Helvetica-Bold" as CFString, 60 * scale / 3, nil)
         let testAttrs: [NSAttributedString.Key: Any] = [.font: testFont]
 
         for rawLine in rawLines {
-            let lineWidth = (NSAttributedString(string: rawLine, attributes: testAttrs) as NSAttributedString)
-                .size().width * scale / 1
-            if lineWidth <= maxWidth * 0.92 {
+            let words = rawLine.components(separatedBy: " ").filter { !$0.isEmpty }
+            let isSingleWord = words.count <= 1
+
+            if isSingleWord {
+                // Single word (or CJK): never split mid-word.
+                // Just return as-is; font will shrink to fit in the canvas.
                 result.append(rawLine)
             } else {
-                // Need to wrap — break at word boundaries (or character for CJK)
-                result.append(contentsOf: breakLine(rawLine, maxWidth: maxWidth, font: testFont, attrs: testAttrs, scale: scale))
-            }
-        }
-        return result.filter { !$0.isEmpty }.prefix(3).map { $0 }  // max 3 rows
-    }
-
-    private static func breakLine(_ line: String, maxWidth: CGFloat, font: CTFont,
-                                   attrs: [NSAttributedString.Key: Any], scale: CGFloat) -> [String] {
-        var lines: [String] = []
-        var current = ""
-
-        // Try word-break first (English)
-        let words = line.components(separatedBy: " ")
-        if words.count > 1 {
-            for word in words {
-                let test = current.isEmpty ? word : current + " " + word
-                let w = (NSAttributedString(string: test, attributes: attrs) as NSAttributedString).size().width * scale
-                if w <= maxWidth * 0.90 {
-                    current = test
-                } else {
-                    if !current.isEmpty { lines.append(current) }
-                    current = word
+                // Multi-word: wrap at spaces only
+                var current = ""
+                for word in words {
+                    let test = current.isEmpty ? word : current + " " + word
+                    let w = (NSAttributedString(string: test, attributes: testAttrs) as NSAttributedString)
+                        .size().width * scale
+                    if w <= maxWidth * 0.90 {
+                        current = test
+                    } else {
+                        if !current.isEmpty { result.append(current) }
+                        current = word
+                    }
                 }
+                if !current.isEmpty { result.append(current) }
             }
-            if !current.isEmpty { lines.append(current) }
-            return lines
         }
 
-        // Character-by-character for CJK/no-space scripts
-        for char in line {
-            let test = current + String(char)
-            let w = (NSAttributedString(string: test, attributes: attrs) as NSAttributedString).size().width * scale
-            if w <= maxWidth * 0.90 {
-                current = test
-            } else {
-                if !current.isEmpty { lines.append(current) }
-                current = String(char)
-            }
-        }
-        if !current.isEmpty { lines.append(current) }
-        return lines
+        return result.filter { !$0.isEmpty }.prefix(3).map { $0 }
     }
 
     // MARK: - Fallback

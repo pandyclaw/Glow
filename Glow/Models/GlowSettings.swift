@@ -24,6 +24,27 @@ enum BackgroundMode: String, CaseIterable, Identifiable, Codable {
     var displayName: String { rawValue.capitalized }
 }
 
+enum AnimationMode: String, CaseIterable, Identifiable, Codable {
+    case shapeFirst    // Default: shape → pulse → name
+    case nameOnly      // Skip shape, pulse name directly
+    case emojiMode     // Show 3D emoji (useEmojiMode = true)
+    var id: String { rawValue }
+    var displayName: String {
+        switch self {
+        case .shapeFirst: return "Shape + Name"
+        case .nameOnly:   return "Name Only"
+        case .emojiMode:  return "Emoji"
+        }
+    }
+    var iconName: String {
+        switch self {
+        case .shapeFirst: return "sparkles"
+        case .nameOnly:   return "textformat"
+        case .emojiMode:  return "face.smiling"
+        }
+    }
+}
+
 class GlowSettings: ObservableObject {
     @Published var name: String = ""
     @Published var shape: ShapeType = .heart
@@ -34,4 +55,5 @@ class GlowSettings: ObservableObject {
     @Published var blobCount: Int = 20
     @Published var selectedEmoji: String = "✨"
     @Published var useEmojiMode: Bool = false
+    @Published var animationMode: AnimationMode = .shapeFirst
 }

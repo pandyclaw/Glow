@@ -26,6 +26,7 @@ class BlobEngine {
     var screenSize: CGSize = .zero
     private var colors: [Color] = []
     private var count: Int = 0
+    var nameOnlyMode: Bool = false
     private var textTargetPoints: [CGPoint] = []
     private var zDepths: [Double] = []
     

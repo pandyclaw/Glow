@@ -224,7 +224,12 @@ struct AnimationView: View {
             }
             .onChange(of: settings.theme) { _, newTheme in
                 engine.setup(size: engine.screenSize, colors: newTheme.blobColors, count: 1200)
+                engine.nameOnlyMode = settings.animationMode == .nameOnly
                 engine.setTextTargets(name: settings.name, size: engine.screenSize)
+                startTime = Date()
+            }
+            .onChange(of: settings.animationMode) { _, newMode in
+                engine.nameOnlyMode = newMode == .nameOnly
                 startTime = Date()
             }
             .contentShape(Rectangle())
