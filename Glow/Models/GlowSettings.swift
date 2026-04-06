@@ -32,4 +32,6 @@ class GlowSettings: ObservableObject {
     @Published var particlesEnabled: Bool = true
     @Published var backgroundMode: BackgroundMode = .dark
     @Published var blobCount: Int = 20
+    @Published var selectedEmoji: String = "✨"
+    @Published var useEmojiMode: Bool = false
 }

@@ -164,6 +164,22 @@ struct WelcomeView: View {
             DispatchQueue.main.asyncAfter(deadline: .now()+0.2) { glowPulse = true }
         }
     }
+    @ViewBuilder
+    private func modeButton(icon: String, label: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.system(size: 15))
+                Text(label).font(.system(size: 14, weight: .semibold))
+            }
+            .frame(maxWidth: .infinity).frame(height: 42)
+            .background(RoundedRectangle(cornerRadius: 12)
+                .fill(active ? settings.theme.primaryColor.opacity(0.25) : .white.opacity(0.06))
+                .overlay(RoundedRectangle(cornerRadius: 12)
+                    .stroke(active ? settings.theme.primaryColor.opacity(0.8) : .clear, lineWidth: 1.5)))
+            .foregroundStyle(active ? settings.theme.primaryColor : .white.opacity(0.4))
+        }.buttonStyle(.plain)
+    }
+
     private func orbX(_ i: Int, _ geo: GeometryProxy) -> CGFloat {
         let base: [CGFloat] = [-80, geo.size.width-40, geo.size.width*0.3, -50]
         return base[i] + (glowPulse ? (i%2==0 ? 30 : -25) : 0)

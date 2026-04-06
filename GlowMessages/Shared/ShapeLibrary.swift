@@ -97,8 +97,14 @@ enum ShapeLibrary {
     static func infinityShape(count: Int) -> [Point3D] {
         var pts: [Point3D] = []; var s = count+33
         for _ in 0..<count {
-            let t=rng(&s)*2*Double.pi, f=sqrt(rng(&s)); let d=1+sin(t)*sin(t)
-            pts.append(Point3D(x:cos(t)/d*1.5*f, y:sin(t)*cos(t)/d*1.5*f, z:(rng(&s)*2-1)*0.4))
+            let t = rng(&s) * 2 * Double.pi
+            let sinT = sin(t), cosT = cos(t)
+            let denom = sinT*sinT + 1
+            let x = 1.4 * cosT / denom
+            let y = 1.4 * cosT * sinT / denom
+            let th = rng(&s) * 0.18 - 0.09
+            let z = (rng(&s)*2-1) * 0.12
+            pts.append(Point3D(x: x, y: y + th, z: z))
         }
         return pts
     }

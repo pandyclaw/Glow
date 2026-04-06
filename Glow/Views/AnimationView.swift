@@ -17,6 +17,57 @@ struct HeartShape: Shape {
     }
 }
 
+struct StarShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let cx = rect.midX, cy = rect.midY
+        let r = min(rect.width, rect.height) * 0.45
+        let ir = r * 0.45
+        for i in 0...10 {
+            let t = Double(i) * .pi / 5 - .pi / 2
+            let rad = i % 2 == 0 ? r : ir
+            let pt = CGPoint(x: cx + CGFloat(cos(t)) * rad, y: cy + CGFloat(sin(t)) * rad)
+            if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+        }
+        path.closeSubpath(); return path
+    }
+}
+
+struct DiamondShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let cx = rect.midX, cy = rect.midY
+        let hw = rect.width * 0.42, hh = rect.height * 0.45
+        var path = Path()
+        path.move(to: CGPoint(x: cx, y: cy - hh))
+        path.addLine(to: CGPoint(x: cx + hw, y: cy))
+        path.addLine(to: CGPoint(x: cx, y: cy + hh))
+        path.addLine(to: CGPoint(x: cx - hw, y: cy))
+        path.closeSubpath(); return path
+    }
+}
+
+struct CircleOutlineShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(ellipseIn: rect.insetBy(dx: rect.width * 0.08, dy: rect.height * 0.08))
+    }
+}
+
+struct InfinityOutlineShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let cx = rect.midX, cy = rect.midY
+        let s = min(rect.width, rect.height) * 0.35
+        for i in 0...120 {
+            let t = Double(i) / 120.0 * 2 * .pi
+            let d = 1 + sin(t) * sin(t)
+            let x = cx + CGFloat(cos(t) / d) * s * 2.2
+            let y = cy + CGFloat(sin(t) * cos(t) / d) * s * 1.5
+            if i == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
+        }
+        path.closeSubpath(); return path
+    }
+}
+
 struct AnimationView: View {
     @EnvironmentObject var settings: GlowSettings
     @Binding var showSettings: Bool
@@ -45,9 +96,9 @@ struct AnimationView: View {
                     let hs = min(geo.size.width, geo.size.height) * 0.55
                     
                     ZStack {
-                        // Subtle heart glow (nebula-like, behind particles)
+                        // Shape glow (behind particles)
                         if f.heartGlowOpacity > 0.01 {
-                            HeartShape()
+                            glowShapeView
                                 .fill(RadialGradient(
                                     colors: [settings.theme.primaryColor.opacity(f.heartGlowOpacity * 0.6), settings.theme.secondaryColor.opacity(f.heartGlowOpacity * 0.2), .clear],
                                     center: .center, startRadius: 0, endRadius: hs * 0.5))
@@ -57,10 +108,10 @@ struct AnimationView: View {
                         // Pulse waves
                         ForEach(0..<f.pulseWaves.count, id: \.self) { i in
                             let w = f.pulseWaves[i]
-                            HeartShape()
+                            glowShapeView
                                 .stroke(settings.theme.primaryColor.opacity(w.opacity * 0.4), lineWidth: max(1, 4 - CGFloat(w.scale) * 0.4))
                                 .frame(width: hs, height: hs).scaleEffect(w.scale).blur(radius: 4 + CGFloat(w.scale) * 2).position(f.pulseCenter)
-                            HeartShape()
+                            glowShapeView
                                 .fill(settings.theme.primaryColor.opacity(w.opacity * 0.08))
                                 .frame(width: hs, height: hs).scaleEffect(w.scale).blur(radius: 15).position(f.pulseCenter)
                         }
@@ -192,6 +243,16 @@ struct AnimationView: View {
             if let url = exportURL {
                 ShareSheet(activityItems: [url])
             }
+        }
+    }
+
+    private var glowShapeView: AnyShape {
+        switch settings.shape {
+        case .heart:    AnyShape(HeartShape())
+        case .star:     AnyShape(StarShape())
+        case .diamond:  AnyShape(DiamondShape())
+        case .circle:   AnyShape(CircleOutlineShape())
+        case .infinity: AnyShape(InfinityOutlineShape())
         }
     }
 

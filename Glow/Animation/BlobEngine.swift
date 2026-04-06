@@ -234,20 +234,52 @@ class BlobEngine {
                 brightness = max(0.35, depthNorm * 0.35 + 0.5)
                 
             case .nameReveal:
-                if prog < 0.6 {
-                    let p = min(1, prog/0.6)
-                    let e = eio(Double(p))
-                    let inward = CGFloat(e)*0.4
-                    pos = CGPoint(x: tp.x+(cx-tp.x)*inward+wX*CGFloat(1-e), y: tp.y+(cy-tp.y)*inward+wY*CGFloat(1-e))
-                    brightness = max(0, (0.5+z*0.3) - Double(p)*0.6)
-                    r = baseR * CGFloat(max(0.2, 1-p*0.5))
+                let hasText = !textTargetPoints.isEmpty && i < textTargetPoints.count
+                if hasText {
+                    let textPt = textTargetPoints[i]
+                    if prog < 0.2 {
+                        // Gather toward center
+                        let p = min(1.0, prog/0.2)
+                        let e = CGFloat(eio(Double(p)))
+                        pos = CGPoint(x: tp.x+(cx-tp.x)*e*0.6, y: tp.y+(cy-tp.y)*e*0.6)
+                        brightness = max(0.15, 0.5 - Double(p)*0.3)
+                        r = baseR * CGFloat(max(0.3, 1-p*0.5))
+                    } else if prog < 0.65 {
+                        // Redistribute to letter positions
+                        let p = min(1.0, (prog-0.2)/0.45)
+                        let e = CGFloat(eio(Double(p)))
+                        let gathered = CGPoint(x: tp.x+(cx-tp.x)*0.6, y: tp.y+(cy-tp.y)*0.6)
+                        pos = CGPoint(x: gathered.x+(textPt.x-gathered.x)*e,
+                                      y: gathered.y+(textPt.y-gathered.y)*e)
+                        brightness = 0.2 + Double(p) * 0.8
+                        r = baseR * (0.5 + CGFloat(p)*0.7)
+                    } else {
+                        // Hold in letter formation, subtle shimmer
+                        let shimmer = sin(t*3 + Double(i)*0.08) * 0.025
+                        pos = CGPoint(x: textPt.x + CGFloat(shimmer)*12,
+                                      y: textPt.y + CGFloat(shimmer)*8)
+                        brightness = 0.75 + sin(t*2 + Double(i)*0.05)*0.25
+                        r = baseR * 1.1
+                    }
                 } else {
-                    brightness = max(0, 0.1*(1-(prog-0.6)/0.4))
-                    r = baseR * 0.2
-                    pos = CGPoint(x: tp.x+(cx-tp.x)*0.4+wX*0.1, y: tp.y+(cy-tp.y)*0.4+wY*0.1)
+                    // No text set — collapse to center and fade
+                    if prog < 0.6 {
+                        let p = min(1.0, prog/0.6)
+                        let e = eio(Double(p))
+                        let inward = CGFloat(e)*0.4
+                        pos = CGPoint(x: tp.x+(cx-tp.x)*inward+wX*CGFloat(1-e),
+                                      y: tp.y+(cy-tp.y)*inward+wY*CGFloat(1-e))
+                        brightness = max(0, (0.5+z*0.3) - Double(p)*0.6)
+                        r = baseR * CGFloat(max(0.2, 1-p*0.5))
+                    } else {
+                        brightness = max(0, 0.1*(1-(prog-0.6)/0.4))
+                        r = baseR * 0.2
+                        pos = CGPoint(x: tp.x+(cx-tp.x)*0.4+wX*0.1, y: tp.y+(cy-tp.y)*0.4+wY*0.1)
+                    }
                 }
-                nameOp = prog<0.35 ? 0 : min(1, Double(eoc((prog-0.35)/0.65)))
-                nameSc = prog<0.35 ? 0.3 : 0.3+0.8*Double(eoc((prog-0.35)/0.65))
+                // Text overlay: only show when no dot-text (fallback)
+                nameOp = hasText ? 0 : (prog<0.35 ? 0 : min(1, Double(eoc((prog-0.35)/0.65))))
+                nameSc = hasText ? 0 : (prog<0.35 ? 0.3 : 0.3+0.8*Double(eoc((prog-0.35)/0.65)))
                 
             case .scattering:
                 let e = eoc(prog)
