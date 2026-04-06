@@ -299,14 +299,33 @@ enum ShapeLibrary {
     }
 
     static func star(count: Int) -> [Point3D] {
+        // 5-pointed star: outline-concentrated so silhouette reads clearly
         var pts: [Point3D] = []; var s = count+77
-        for _ in 0..<count {
-            let t=rng(&s)*2*Double.pi, f=sqrt(rng(&s))
-            let h=Double.pi/5; let seg=t.truncatingRemainder(dividingBy: h*2)
+        let outlineShare = Int(Double(count)*0.72)
+        let fillShare = count - outlineShare
+        let h = Double.pi/5
+
+        // Outline particles: concentrated near the star perimeter
+        for _ in 0..<outlineShare {
+            let t = rng(&s)*2*Double.pi
+            let seg = t.truncatingRemainder(dividingBy: h*2)
             let eR = seg < h ? 1.0-0.6*(seg/h) : 0.4+0.6*((seg-h)/h)
-            let r=eR*f
-            let maxZ=sqrt(max(0,1-(r/eR)*(r/eR)))*0.5
-            pts.append(Point3D(x:r*cos(t - Double.pi/2), y:r*sin(t - Double.pi/2), z:(rng(&s)*2-1)*maxZ))
+            let inward = rng(&s)*0.12  // mostly on outline
+            let r = eR * (1.0 - inward)
+            let z = (rng(&s)*2-1)*0.12
+            pts.append(Point3D(x:r*cos(t - .pi/2)*0.92, y:r*sin(t - .pi/2)*0.92, z:z))
+        }
+
+        // Light interior fill
+        let fStart = pts.count
+        while pts.count < fStart + fillShare {
+            let t = rng(&s)*2*Double.pi
+            let f = sqrt(rng(&s))*0.85
+            let seg = t.truncatingRemainder(dividingBy: h*2)
+            let eR = seg < h ? 1.0-0.6*(seg/h) : 0.4+0.6*((seg-h)/h)
+            let r = eR*f
+            let z = (rng(&s)*2-1)*0.10
+            pts.append(Point3D(x:r*cos(t - .pi/2)*0.92, y:r*sin(t - .pi/2)*0.92, z:z))
         }
         return pts
     }
