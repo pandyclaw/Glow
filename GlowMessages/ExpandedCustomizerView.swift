@@ -61,27 +61,22 @@ struct ExpandedCustomizerView: View {
     private var livePreview: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20)
-                .fill(Color.white.opacity(0.04))
+                .fill(Color.black.opacity(0.6))
                 .frame(height: 280)
             if vm.isRendering {
                 VStack(spacing: 12) {
                     ProgressView(value: vm.renderProgress)
                         .tint(Color(red: 0.9, green: 0.7, blue: 0.2))
                         .frame(width: 160)
-                    Text("Rendering...")
+                    Text("Rendering \(Int(vm.renderProgress * 100))%")
                         .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.5))
                 }
             } else {
-                VStack(spacing: 8) {
-                    Text(vm.selectedEmoji)
-                        .font(.system(size: 72))
-                    Text("3D Preview")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.3))
-                }
+                EmojiParticlePreview(emoji: vm.selectedEmoji, rotationSpeed: vm.rotationSpeed)
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
     // MARK: - Emoji Row

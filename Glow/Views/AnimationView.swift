@@ -1,3 +1,4 @@
+import GlowShared
 import SwiftUI
 
 struct HeartShape: Shape {
@@ -27,6 +28,8 @@ struct AnimationView: View {
     @State private var showControls = true
     @State private var controlsTask: Task<Void, Never>? = nil
     @State private var isExporting = false
+    @State private var exportURL: URL? = nil
+    @State private var showShareSheet = false
     
     var body: some View {
         GeometryReader { geo in
@@ -182,6 +185,11 @@ struct AnimationView: View {
             }
             .gesture(DragGesture(minimumDistance: 0).onChanged { touchPoint = $0.location }.onEnded { _ in touchPoint = nil })
         }.ignoresSafeArea()
+        .sheet(isPresented: $showShareSheet) {
+            if let url = exportURL {
+                ShareSheet(activityItems: [url])
+            }
+        }
     }
 
     @ViewBuilder
@@ -196,12 +204,40 @@ struct AnimationView: View {
     }
 
     private func exportAnimation() {
-        // Phase 4: wire to AnimationRenderer for real export
-        // For now show share sheet with placeholder
+        guard !isExporting else { return }
         isExporting = true
         Task {
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            await MainActor.run { isExporting = false }
+            do {
+                // Use heart shape → render as name reveal animation for sharing
+                let mapping = EmojiMapper.map(settings.theme == .rose ? "❤️" : "✨")
+                var config = AnimationRenderer.Config()
+                config.showWatermark = false
+                config.duration = 5.0
+                let renderer = AnimationRenderer(mapping: mapping, config: config)
+                let url = try await renderer.render { _ in }
+                await MainActor.run {
+                    exportURL = url
+                    isExporting = false
+                    showShareSheet = true
+                }
+            } catch {
+                await MainActor.run { isExporting = false }
+            }
         }
     }
+
+    @ViewBuilder
+    var shareSheetOverlay: some View {
+        if let url = exportURL {
+            ShareSheet(activityItems: [url])
+        }
+    }
+}
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+    func updateUIViewController(_ uvc: UIActivityViewController, context: Context) {}
 }
