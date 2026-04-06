@@ -27,6 +27,8 @@ class BlobEngine {
     private var colors: [Color] = []
     private var count: Int = 0
     var nameOnlyMode: Bool = false
+    var overrideShape: GlowShape? = nil
+    var faceVariant: ShapeLibrary.FaceVariant = .neutral
     private var textTargetPoints: [CGPoint] = []
     private var zDepths: [Double] = []
     
@@ -106,7 +108,13 @@ class BlobEngine {
             prog = min(1.0, c / loopLen)
         }
 
-        let pts3D = shape.formationPoints3D(count: count)
+        // Use overrideShape (emoji mode) or default shape
+        let pts3D: [Point3D]
+        if let override = overrideShape {
+            pts3D = ShapeLibrary.points(for: override, count: count, faceVariant: faceVariant)
+        } else {
+            pts3D = shape.formationPoints3D(count: count)
+        }
         var particles: [Particle] = []
         var heartGlow = 0.0
         var nameOp = 0.0, nameSc = 0.0

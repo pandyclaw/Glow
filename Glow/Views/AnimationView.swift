@@ -208,8 +208,18 @@ struct AnimationView: View {
             .onAppear {
                 if !isSetup {
                     guard !geo.size.width.isZero else { return }
-                    engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 1200)
-                        engine.setTextTargets(name: settings.name, size: geo.size)
+                    // Apply mode before first frame renders
+                    engine.nameOnlyMode = settings.animationMode == .nameOnly
+                    if settings.animationMode == .emojiMode {
+                        let mapping = EmojiMapper.map(settings.selectedEmoji)
+                        engine.setup(size: geo.size, colors: [mapping.palette.primary, mapping.palette.secondary, mapping.palette.accent], count: 1200)
+                        engine.overrideShape = mapping.shape
+                        engine.faceVariant = mapping.faceVariant
+                    } else {
+                        engine.overrideShape = nil
+                        engine.setup(size: geo.size, colors: settings.theme.blobColors, count: 1200)
+                    }
+                    engine.setTextTargets(name: settings.name, size: geo.size)
                     startTime = Date(); isSetup = true
                 }
                 // Auto-hide controls after 3s
@@ -230,7 +240,25 @@ struct AnimationView: View {
             }
             .onChange(of: settings.animationMode) { _, newMode in
                 engine.nameOnlyMode = newMode == .nameOnly
+                if newMode == .emojiMode {
+                    let mapping = EmojiMapper.map(settings.selectedEmoji)
+                    engine.setup(size: engine.screenSize, colors: [mapping.palette.primary, mapping.palette.secondary, mapping.palette.accent], count: 1200)
+                    engine.overrideShape = mapping.shape
+                    engine.faceVariant = mapping.faceVariant
+                } else {
+                    engine.overrideShape = nil
+                    engine.setup(size: engine.screenSize, colors: settings.theme.blobColors, count: 1200)
+                }
                 startTime = Date()
+            }
+            .onChange(of: settings.selectedEmoji) { _, newEmoji in
+                if settings.animationMode == .emojiMode {
+                    let mapping = EmojiMapper.map(newEmoji)
+                    engine.setup(size: engine.screenSize, colors: [mapping.palette.primary, mapping.palette.secondary, mapping.palette.accent], count: 1200)
+                    engine.overrideShape = mapping.shape
+                    engine.faceVariant = mapping.faceVariant
+                    startTime = Date()
+                }
             }
             .contentShape(Rectangle())
             .onTapGesture {
