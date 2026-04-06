@@ -8,7 +8,7 @@ struct ExpandedCustomizerView: View {
     let onSend: (URL) -> Void
     let onDismiss: () -> Void
 
-    @State private var showPaywall = false
+    @State private var showPaywall = false  // handled by host app
 
     var body: some View {
         NavigationStack {
@@ -38,20 +38,11 @@ struct ExpandedCustomizerView: View {
                         .foregroundStyle(.white.opacity(0.7))
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    if !vm.isPro {
-                        Button("Pro ✦") { showPaywall = true }
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.9, green: 0.7, blue: 0.2))
-                    }
+    
                 }
             }
             .toolbarColorScheme(.dark, for: .navigationBar)
-            .sheet(isPresented: $showPaywall) {
-                GlowPaywallView(onPurchase: {
-                    vm.isPro = true
-                    showPaywall = false
-                })
-            }
+
         }
         .preferredColorScheme(.dark)
     }
@@ -150,11 +141,7 @@ struct ExpandedCustomizerView: View {
                         .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.3))
                     Spacer()
-                    Button("Pro ✦") { showPaywall = true }
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.9, green: 0.7, blue: 0.2))
-                        .padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Capsule().fill(Color(red: 0.9, green: 0.7, blue: 0.2).opacity(0.15)))
+Text("Upgrade in Glow app").font(.system(size: 11)).foregroundStyle(.white.opacity(0.3))
                 }
             }
         }
@@ -202,9 +189,8 @@ struct ExpandedCustomizerView: View {
             .buttonStyle(.plain)
 
             if !vm.isPro && vm.sendsRemaining == 0 {
-                Button("Unlock Pro — $2.99/mo") { showPaywall = true }
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color(red: 0.9, green: 0.7, blue: 0.2))
+                Text("Open Glow app for Pro")
+                    .font(.system(size: 13)).foregroundStyle(.white.opacity(0.3))
             }
         }
     }

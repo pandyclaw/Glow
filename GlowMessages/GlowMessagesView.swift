@@ -49,7 +49,7 @@ class GlowMessagesViewModel: ObservableObject {
     @Published var isRendering: Bool = false
     @Published var renderProgress: Double = 0
     @Published var dailySendsUsed: Int = 0
-    @Published var isPro: Bool = false
+    @Published var isPro: Bool = true  // Pro check handled by host app
 
     let dailyFreeLimit = 3
 

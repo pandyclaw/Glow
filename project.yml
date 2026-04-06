@@ -36,6 +36,9 @@ targets:
     platform: iOS
     sources:
       - path: GlowMessages
+        excludes:
+          - "Shared/GlowPaywallView.swift"
+          - "Shared/StoreManager.swift"
     dependencies: []
     settings:
       base:

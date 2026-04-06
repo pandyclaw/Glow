@@ -23,9 +23,16 @@
     <key>NSExtension</key>
     <dict>
         <key>NSExtensionPointIdentifier</key>
-        <string>com.apple.message-payload-provider</string>
+        <string>com.apple.messages.app-extension</string>
         <key>NSExtensionPrincipalClass</key>
         <string>$(PRODUCT_MODULE_NAME).MessagesViewController</string>
+        <key>NSExtensionAttributes</key>
+        <dict>
+            <key>MSMessagesAppPresentationContextMessages</key>
+            <array>
+                <string>MSMessagesAppPresentationContextMessages</string>
+            </array>
+        </dict>
     </dict>
 </dict>
 </plist>
