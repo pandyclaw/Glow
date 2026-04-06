@@ -153,7 +153,7 @@ class BlobEngine {
             let fp = CGPoint(x: freeX, y: freeY)
             
             let p3 = pts3D[i]
-            let tp = CGPoint(x: cx + CGFloat(p3.x) * shapeScale, y: cy + CGFloat(p3.y) * shapeScale)
+            let tp = CGPoint(x: cx + CGFloat(p3.x) * shapeScale, y: cy - CGFloat(p3.y) * shapeScale)  // y flipped: 3D+ = up
             let pz = p3.z  // native 3D z from shape
             
             var pos: CGPoint

@@ -284,12 +284,24 @@ struct AnimationView: View {
     }
 
     private var glowShapeView: AnyShape {
+        // In emoji mode, use shape that matches the emoji category
+        if settings.animationMode == .emojiMode {
+            let mapping = EmojiMapper.map(settings.selectedEmoji)
+            switch mapping.shape {
+            case .heart:     return AnyShape(HeartShape())
+            case .star:      return AnyShape(StarShape())
+            case .diamond:   return AnyShape(DiamondShape())
+            case .crescent:        return AnyShape(CircleOutlineShape())
+            default:         return AnyShape(CircleOutlineShape())
+            }
+        }
+        // Normal shape mode
         switch settings.shape {
-        case .heart:    AnyShape(HeartShape())
-        case .star:     AnyShape(StarShape())
-        case .diamond:  AnyShape(DiamondShape())
-        case .circle:   AnyShape(CircleOutlineShape())
-        case .infinity: AnyShape(InfinityOutlineShape())
+        case .heart:    return AnyShape(HeartShape())
+        case .star:     return AnyShape(StarShape())
+        case .diamond:  return AnyShape(DiamondShape())
+        case .circle:   return AnyShape(CircleOutlineShape())
+        case .infinity: return AnyShape(InfinityOutlineShape())
         }
     }
 
