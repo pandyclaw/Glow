@@ -122,6 +122,27 @@ public enum EmojiMapper {
         if v==0x1F3B5||v==0x1F3B6||v==0x1F3B8||v==0x1F3B9 { return .music }
         if v==0x1F338||v==0x1F33A||v==0x1F33B||v==0x1F33C { return .flower }
         if v==0x1F30A                                  { return .wave }
+        // Gestures & people
+        if v==0x1F64F||v==0x1F937||v==0x1F926||(v>=0x1F44F&&v<=0x1F453)||v==0x1F4AA||v==0x1F64C||v==0x1F485 { return .handGesture }
+        if v==0x1F440                          { return .yellowFace } // eyes
+        // New face emojis (2021+)
+        if (v>=0x1FAE0&&v<=0x1FAE8)||(v>=0x1FAF0&&v<=0x1FAF8) { return .yellowFace }
+        // Celebration
+        if v==0x1F389||v==0x1F382||v==0x1F38A||v==0x1F388 { return .star }
+        // Symbols
+        if v==0x2705||v==0x1F4AF||v==0x274C   { return .star }
+        // Brain/organs
+        if v==0x1F9E0||v==0x1FAC0||v==0x1FAC1 { return .defaultShape }
+        // Money
+        if v==0x1F4B0||v==0x1F4B8||v==0x1F4B5||v==0x1F4B6||v==0x1F4B7 { return .food }
+        // Buildings
+        if (v>=0x1F3E0&&v<=0x1F3F0)           { return .tree }
+        // Vehicles
+        if (v>=0x1F680&&v<=0x1F6A3)||(v>=0x1F695&&v<=0x1F6A2)||v==0x2708 { return .vehicle }
+        // Gaming
+        if v==0x1F3AE||v==0x1F3AF||v==0x1F3B0||v==0x1F3B2||v==0x1F3B3 { return .food }
+        // Sports
+        if v==0x26BD||v==0x1F3C0||v==0x1F3BE||v==0x1F3B1 { return .defaultShape }
         return .defaultShape
     }
     private static let yellowFaces: Set<UInt32> = {

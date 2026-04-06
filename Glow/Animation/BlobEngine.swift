@@ -1,3 +1,4 @@
+import GlowShared
 import SwiftUI
 
 enum AnimationPhase: String {
@@ -26,6 +27,7 @@ class BlobEngine {
     var screenSize: CGSize = .zero
     private var colors: [Color] = []
     private var count: Int = 0
+    private var textTargetPoints: [CGPoint] = []
     private var zDepths: [Double] = []
     
     // 3D particle positions (normalized -1...1)
@@ -53,6 +55,16 @@ class BlobEngine {
         }
     }
     
+    func setTextTargets(name: String, size: CGSize) {
+        guard !name.isEmpty else { textTargetPoints = []; return }
+        let pts = TextPointGenerator.points(for: name, count: count, canvasSize: CGSize(width: 512, height: 128))
+        let cx = size.width * 0.5, cy = size.height * 0.5
+        let textScale = min(size.width, size.height) * 0.42
+        textTargetPoints = pts.map { p in
+            CGPoint(x: cx + CGFloat(p.x) * textScale, y: cy + CGFloat(p.y) * textScale)
+        }
+    }
+
     func computeFrame(at time: Double, shape: ShapeType, speed: Double, touchPoint: CGPoint?, manualRevealElapsed: Double? = nil) -> FrameData {
         let t = time * speed
         let cx = screenSize.width * 0.5, cy = screenSize.height * 0.5
