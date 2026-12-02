@@ -1,0 +1,3 @@
+# Force GitHub linguist to detect Swift as the primary language
+*.swift linguist-language=Swift
+project.yml linguist-vendored
